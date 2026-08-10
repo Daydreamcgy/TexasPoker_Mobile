@@ -104,7 +104,7 @@ interface GameEnd {
   totalHands: number;
 }
 
-const DATA_DIR = path.join(process.cwd(), 'data', 'hands');
+const DATA_DIR = path.join(process.env.APP_DATA_DIR || process.cwd(), 'data', 'hands');
 
 function gameFilePath(roomId: string): string {
   return path.join(DATA_DIR, `${roomId}.jsonl`);

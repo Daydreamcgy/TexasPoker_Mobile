@@ -192,7 +192,12 @@ export default function Room() {
       setTimeout(() => setError(null), 3000);
     }
 
+    function onConnectError(err: any) {
+      setJoinError('无法连接服务器：' + (err?.message || '连接失败') + '，请确认 APP 保持在前台运行');
+    }
+
     socket.on('connect', onConnect);
+    socket.on('connect_error', onConnectError);
     socket.on('room:state', onRoomState);
     socket.on('game:new_hand', onNewHand);
     socket.on('game:action_required', onActionPrompt);
@@ -210,6 +215,7 @@ export default function Room() {
 
     return () => {
       socket.off('connect', onConnect);
+      socket.off('connect_error', onConnectError);
       socket.off('room:state', onRoomState);
       socket.off('game:new_hand', onNewHand);
       socket.off('game:action_required', onActionPrompt);

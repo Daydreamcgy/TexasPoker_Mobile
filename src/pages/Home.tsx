@@ -34,6 +34,7 @@ export default function Home() {
   const [playerName, setPlayerName] = useState(DEFAULT_NAME);
   const [loading, setLoading] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [serverAddress, setServerAddress] = useState('');
 
   // 创建房间表单
   const [roomName, setRoomName] = useState('');
@@ -66,6 +67,13 @@ export default function Home() {
   useEffect(() => {
     refreshRooms();
     checkDeepSeekStatus();
+    fetch('/api/health')
+      .then(r => r.json())
+      .then(d => {
+        const ip = Array.isArray(d.ips) ? d.ips[0] : '';
+        if (ip) setServerAddress(`http://${ip}:${location.port || '5199'}`);
+      })
+      .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -182,6 +190,8 @@ export default function Home() {
       } else {
         alert(data.error || '创建失败');
       }
+    } catch (e: any) {
+      alert('创建房间失败：' + (e?.message || '网络错误') + '，请查看 APP 服务器日志');
     } finally {
       setLoading(false);
     }
@@ -454,7 +464,11 @@ export default function Home() {
           </div>
 
           <p className="text-center text-[11px] text-amber-100/40 tracking-wider pb-4">
-            同一网络下任何设备打开本页即可加入对局
+            {serverAddress ? (
+              <>朋友连接：<span className="text-amber-100/80 font-mono">{serverAddress}</span></>
+            ) : (
+              '同一网络下任何设备打开本页即可加入对局'
+            )}
           </p>
         </div>
       </div>
