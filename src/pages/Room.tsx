@@ -930,23 +930,6 @@ export default function Room() {
                     onClick={player.playerId === playerId ? () => setEmojiPickerOpen(v => !v) : undefined}
                     compact
                   />
-                  {/* 点自己的卡片弹出常用表情 */}
-                  {player.playerId === playerId && emojiPickerOpen && (
-                    <div className="absolute -top-24 left-1/2 -translate-x-1/2 z-40 grid grid-cols-4 gap-1 p-2 rounded-xl bg-black/85 border border-amber-500/30 animate-fade-in">
-                      {EMOJIS.slice(0, 8).map(e => (
-                        <button
-                          key={e}
-                          onClick={() => {
-                            pushTalk(player.playerId, player.name, player.seatIndex, e);
-                            setEmojiPickerOpen(false);
-                          }}
-                          className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 active:bg-amber-500/20 text-xl"
-                        >
-                          {e}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                   {revealed && !canSeeAll && (
                     <div className="mt-0.5 text-center">
                       <span className="px-1.5 py-px rounded-full bg-black/45 border border-amber-400/35 text-amber-200 text-[8px] font-display tracking-wider whitespace-nowrap shadow-sm">
@@ -1242,13 +1225,31 @@ export default function Room() {
         </div>
       )}
 
-      {/* 聊天抽屉 */}
-      <ChatSidebar open={chatOpen} onToggle={() => setChatOpen(false)} />
-
       {/* 表情选择器打开时，点其它地方关闭 */}
       {emojiPickerOpen && (
-        <div className="fixed inset-0 z-30" onClick={() => setEmojiPickerOpen(false)} />
+        <div className="fixed inset-0 z-[60]" onClick={() => setEmojiPickerOpen(false)} />
       )}
+
+      {/* 点自己卡片弹出的常用表情面板 */}
+      {emojiPickerOpen && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] grid grid-cols-4 gap-2 p-3 rounded-2xl bg-black/90 border border-amber-500/40 shadow-2xl animate-sheet-in">
+          {EMOJIS.slice(0, 8).map(e => (
+            <button
+              key={e}
+              onClick={() => {
+                pushTalk(playerId, playerName, mySeatIndex, e);
+                setEmojiPickerOpen(false);
+              }}
+              className="w-11 h-11 flex items-center justify-center rounded-lg bg-white/5 active:bg-amber-500/20 text-2xl"
+            >
+              {e}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* 聊天抽屉 */}
+      <ChatSidebar open={chatOpen} onToggle={() => setChatOpen(false)} />
     </div>
   );
 }
