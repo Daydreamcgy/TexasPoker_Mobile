@@ -28,6 +28,8 @@ export default function Room() {
   } = useGameStore();
 
   const [chatOpen, setChatOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const chatOpenRef = useRef(false);
   const [rankOpen, setRankOpen] = useState(false);
   const [confirmReveal, setConfirmReveal] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -61,6 +63,12 @@ export default function Room() {
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
+
+  // 打开聊天后未读归零
+  useEffect(() => {
+    chatOpenRef.current = chatOpen;
+    if (chatOpen) setUnreadCount(0);
+  }, [chatOpen]);
 
   // 达到目标手数后自动弹出最终排名
   useEffect(() => {
@@ -142,6 +150,7 @@ export default function Room() {
 
     function onChat(msg: any) {
       addChatMessage(msg);
+      if (!chatOpenRef.current) setUnreadCount(n => n + 1);
     }
 
     function onSystem(text: string) {
@@ -445,31 +454,55 @@ export default function Room() {
   const radiusY = portrait ? 24 : 32;
   const sittingCount = players.filter(p => p.isSitting).length;
   const baseScale = sittingCount >= 14 ? 0.5 : sittingCount >= 11 ? 0.62 : sittingCount >= 9 ? 0.75 : sittingCount >= 7 ? 0.85 : 1;
-  const seatScale = baseScale * (portrait ? (sittingCount >= 5 ? 0.8 : 0.9) : (sittingCount >= 5 ? 0.85 : 0.95));
+  // 竖屏空间充裕，人数多时也不用缩太小
+  const seatScale = portrait
+    ? (sittingCount >= 14 ? 0.7 : sittingCount >= 11 ? 0.8 : sittingCount >= 9 ? 0.9 : 1)
+    : (sittingCount >= 14 ? 0.5 : sittingCount >= 11 ? 0.62 : sittingCount >= 9 ? 0.75 : sittingCount >= 7 ? 0.85 : 1);
 
   // 竖屏：顶部一个座位 + 左右两列竖排 + 自己在底部中间，全部位于牌桌外侧
   const portraitSeatMap = new Map<number, { left: string; top: string }>();
-  if (portrait && maxSeats <= 8) {
+  if (portrait) {
     const otherSeats = seats.filter(i => i !== mySeatIndex);
-    otherSeats.forEach((seatIdx, k) => {
-      // 第一个其他座位固定在最上方（牌桌顶部）
-      if (k === 0) {
-        portraitSeatMap.set(seatIdx, { left: '50%', top: '10%' });
-        return;
-      }
-      const sideSeats = otherSeats.slice(1);
-      const leftGroup = sideSeats.filter((_, idx) => idx % 2 === 0);
-      const rightGroup = sideSeats.filter((_, idx) => idx % 2 === 1);
-      const j = k - 1;
-      const isLeft = j % 2 === 0;
-      const group = isLeft ? leftGroup : rightGroup;
-      const rank = Math.floor(j / 2);
-      const y = group.length <= 1 ? 48 : 18 + (rank * 52) / (group.length - 1);
-      portraitSeatMap.set(seatIdx, {
-        left: isLeft ? '12%' : '88%',
-        top: `${y}%`,
+    if (maxSeats <= 8) {
+      otherSeats.forEach((seatIdx, k) => {
+        // 第一个其他座位固定在最上方（牌桌顶部）
+        if (k === 0) {
+          portraitSeatMap.set(seatIdx, { left: '50%', top: '10%' });
+          return;
+        }
+        const sideSeats = otherSeats.slice(1);
+        const leftGroup = sideSeats.filter((_, idx) => idx % 2 === 0);
+        const rightGroup = sideSeats.filter((_, idx) => idx % 2 === 1);
+        const j = k - 1;
+        const isLeft = j % 2 === 0;
+        const group = isLeft ? leftGroup : rightGroup;
+        const rank = Math.floor(j / 2);
+        const y = group.length <= 1 ? 48 : 18 + (rank * 52) / (group.length - 1);
+        portraitSeatMap.set(seatIdx, {
+          left: isLeft ? '12%' : '88%',
+          top: `${y}%`,
+        });
       });
-    });
+    } else {
+      // 10 人以上：顶部 3 个 + 左右两列，自己仍在底部
+      const topSeats = otherSeats.slice(0, 3);
+      topSeats.forEach((seatIdx, k) => {
+        portraitSeatMap.set(seatIdx, { left: ['16%', '50%', '84%'][k], top: '8%' });
+      });
+      const rest = otherSeats.slice(3);
+      const leftGroup = rest.filter((_, j) => j % 2 === 0);
+      const rightGroup = rest.filter((_, j) => j % 2 === 1);
+      rest.forEach((seatIdx, j) => {
+        const isLeft = j % 2 === 0;
+        const group = isLeft ? leftGroup : rightGroup;
+        const rank = Math.floor(j / 2);
+        const y = group.length <= 1 ? 48 : 22 + (rank * 58) / (group.length - 1);
+        portraitSeatMap.set(seatIdx, {
+          left: isLeft ? '12%' : '88%',
+          top: `${y}%`,
+        });
+      });
+    }
     if (mySeatIndex >= 0) {
       portraitSeatMap.set(mySeatIndex, { left: '50%', top: '80%' });
     }
@@ -574,9 +607,9 @@ export default function Room() {
             title="聊天"
           >
             <MessageSquare className="w-4 h-4" />
-            {chatMessages.length > 0 && (
+            {unreadCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-red-500 text-white text-[8px] flex items-center justify-center font-bold">
-                {chatMessages.length > 9 ? '9+' : chatMessages.length}
+                {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
           </button>
