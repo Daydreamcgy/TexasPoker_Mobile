@@ -54,6 +54,7 @@ export default function Room() {
   const tickerIdRef = useRef(0);
   const prevHandRef = useRef(0);
   const initialSyncRef = useRef(true);
+  const turnRef = useRef({ hand: -1, idx: -1 });
   const portrait = useIsPortrait();
 
   const isSpectator = roomState ? roomState.spectators.includes(playerId || '') : false;
@@ -76,23 +77,29 @@ export default function Room() {
     if (roomState?.finished) setRankOpen(true);
   }, [roomState?.finished]);
 
-  // 轮到自己时显示 10 秒倒计时（服务端超时自动操作）
+  // 全员可见的回合倒计时：轮到人类玩家时显示；发牌后的第一次提示 15 秒，之后 10 秒
   useEffect(() => {
-    if (!roomState || !actionPrompt) {
+    if (!roomState || !roomState.gameStarted || roomState.phase === 'showdown' || roomState.phase === 'waiting') {
       setCountdown(null);
       return;
     }
-    const me = roomState.players.find(p => p.playerId === playerId);
-    if (me?.seatIndex !== roomState.currentPlayerIndex) {
+    const current = roomState.players.find(p => p.seatIndex === roomState.currentPlayerIndex);
+    if (!current || current.isBot) {
       setCountdown(null);
       return;
     }
-    setCountdown(10);
-    const interval = setInterval(() => {
-      setCountdown(prev => (prev === null || prev <= 1 ? 0 : prev - 1));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [roomState?.currentPlayerIndex, actionPrompt, playerId]);
+    const changedHand = turnRef.current.hand !== roomState.handNumber;
+    const changedIdx = turnRef.current.idx !== roomState.currentPlayerIndex;
+    if (changedHand || changedIdx) {
+      turnRef.current = { hand: roomState.handNumber, idx: roomState.currentPlayerIndex };
+      const seconds = changedHand ? 15 : 10;
+      setCountdown(seconds);
+      const interval = setInterval(() => {
+        setCountdown(prev => (prev === null || prev <= 1 ? 0 : prev - 1));
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [roomState?.currentPlayerIndex, roomState?.handNumber, roomState?.phase, roomState?.gameStarted, roomState?.players]);
 
   // 加入房间
   useEffect(() => {
@@ -653,37 +660,6 @@ export default function Room() {
                   </div>
                 )}
 
-                {/* 发牌动画遮罩 */}
-                {shuffling && (() => {
-                  const seatedList = players.filter(p => p.isSitting);
-                  return (
-                    <div
-                      className={cn(
-                        'absolute inset-0 z-20 bg-black/40 overflow-hidden pointer-events-none',
-                        portrait ? 'rounded-[2.2rem]' : 'rounded-[50%]',
-                      )}
-                    >
-                      {seatedList.flatMap((p, ti) =>
-                        [0, 1].map((cardIdx) => {
-                          const pos = seatPos(p.seatIndex);
-                          return (
-                            <div
-                              key={`deal-${p.playerId}-${cardIdx}`}
-                              className="shuffle-card-back animate-deal-fly"
-                              style={{
-                                '--target-l': pos.left,
-                                '--target-t': pos.top,
-                                zIndex: 50 + ti * 2 + cardIdx,
-                                animationDelay: `${0.3 + ti * 0.15 + cardIdx * 0.08}s`,
-                              } as React.CSSProperties}
-                            />
-                          );
-                        })
-                      )}
-                    </div>
-                  );
-                })()}
-
                 {/* 操作倒计时（轮到自己时显示） */}
                 {countdown !== null && countdown > 0 && (
                   <div className="flex flex-col items-center gap-0.5">
@@ -744,6 +720,32 @@ export default function Room() {
               </div>
             </div>
           </div>
+
+            {/* 发牌动画遮罩（与座位同一坐标系，卡片从桌面中心飞向各座位） */}
+            {shuffling && (() => {
+              const seatedList = players.filter(p => p.isSitting);
+              return (
+                <div className="absolute inset-0 z-20 bg-black/40 overflow-hidden pointer-events-none">
+                  {seatedList.flatMap((p, ti) =>
+                    [0, 1].map((cardIdx) => {
+                      const pos = seatPos(p.seatIndex);
+                      return (
+                        <div
+                          key={`deal-${p.playerId}-${cardIdx}`}
+                          className="shuffle-card-back animate-deal-fly"
+                          style={{
+                            '--target-l': pos.left,
+                            '--target-t': pos.top,
+                            zIndex: 50 + ti * 2 + cardIdx,
+                            animationDelay: `${0.3 + ti * 0.15 + cardIdx * 0.08}s`,
+                          } as React.CSSProperties}
+                        />
+                      );
+                    })
+                  )}
+                </div>
+              );
+            })()}
 
             {/* 收码动画：筹码从底池飞向赢家座位 */}
             {collectAnim && (() => {

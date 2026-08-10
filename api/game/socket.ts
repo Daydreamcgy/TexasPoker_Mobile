@@ -41,6 +41,9 @@ const lastBotTalkAt = new Map<string, number>();
 // 人类玩家行动超时定时器（10 秒自动操作）
 const pendingActionTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const HUMAN_ACTION_TIMEOUT_MS = 10000;
+const DEAL_HAND_TIMEOUT_MS = 15000;
+// 记录每个房间“本手是否已提示过第一个玩家”（发牌动画期间给 15 秒）
+const handFirstPrompt = new Map<string, number>();
 // 断线宽限：玩家在宽限期内重连则不弃牌（键：roomId:playerId）
 const disconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const DISCONNECT_GRACE_MS = 20000;
@@ -473,10 +476,13 @@ function promptNextPlayer(io: SioServer, roomId: string): void {
     io.to(socketId).emit('game:action_required', prompt);
   }
 
-  // 人类玩家 10 秒内不操作则自动过牌/弃牌
+  // 人类玩家超时不操作则自动过牌/弃牌；发牌那一手的第一次提示给 15 秒
   clearTimeout(pendingActionTimers.get(roomId));
   pendingActionTimers.delete(roomId);
   if (!currentPlayer.isBot) {
+    const firstPromptOfHand = handFirstPrompt.get(roomId) !== state.handNumber;
+    if (firstPromptOfHand) handFirstPrompt.set(roomId, state.handNumber);
+    const timeoutMs = firstPromptOfHand ? DEAL_HAND_TIMEOUT_MS : HUMAN_ACTION_TIMEOUT_MS;
     const timer = setTimeout(() => {
       pendingActionTimers.delete(roomId);
       const roomNow = getRoom(roomId);
@@ -492,7 +498,7 @@ function promptNextPlayer(io: SioServer, roomId: string): void {
         io.to(roomId).emit('system:message', `${playerNow.name} 超时自动${action.type === 'check' ? '过牌' : '弃牌'}`);
         afterAction(io, roomId, currentPlayer.playerId, action);
       }
-    }, HUMAN_ACTION_TIMEOUT_MS);
+    }, timeoutMs);
     pendingActionTimers.set(roomId, timer);
   }
 }
