@@ -148,6 +148,16 @@ body {
   opacity: 0.9;
 }
 
+/* 公共牌花色比手牌再小一点 */
+.board-zone .poker-card .suit-big {
+  font-size: 12px;
+}
+@media (orientation: landscape) {
+  .board-zone .poker-card .suit-big {
+    font-size: 18px;
+  }
+}
+
 /* 3D 凸起按钮 */
 .btn-3d {
   position: relative;

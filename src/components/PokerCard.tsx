@@ -13,7 +13,7 @@ interface PokerCardProps {
 }
 
 const SIZE_MAP = {
-  xxs: { w: 'w-7', h: 'h-11', text: 'text-[9px]', suit: 'text-base' },
+  xxs: { w: 'w-7', h: 'h-11', text: 'text-[9px]', suit: 'text-sm' },
   xs: { w: 'w-9', h: 'h-[52px]', text: 'text-[11px]', suit: 'text-xl' },
   sm: { w: 'w-12', h: 'h-16', text: 'text-xs', suit: 'text-2xl' },
   md: { w: 'w-[60px]', h: 'h-[84px]', text: 'text-sm', suit: 'text-3xl' },
