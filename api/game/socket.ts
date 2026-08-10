@@ -123,7 +123,7 @@ export function bindSocketEvents(io: SioServer): void {
       socket.join(roomId);
       clearDisconnectTimer(roomId, playerId);
       // 观众默认开启透视视角（可随时在 UI 中关闭）
-      if (room?.state.spectators.includes(playerId)) {
+      if (room?.state.spectators.includes(playerId) && room.state.spectatorSeeCards) {
         revealViewSockets.add(socket.id);
       }
       setPlayerConnection(roomId, playerId, true);
@@ -228,7 +228,7 @@ export function bindSocketEvents(io: SioServer): void {
       const name = player?.name || '玩家';
       if (standUp(session.roomId, session.playerId)) {
         const room = getRoom(session.roomId);
-        if (room?.state.spectators.includes(session.playerId)) {
+        if (room?.state.spectators.includes(session.playerId) && room.state.spectatorSeeCards) {
           revealViewSockets.add(socket.id);
         }
         broadcastRoomState(io, session.roomId);
@@ -308,6 +308,11 @@ export function bindSocketEvents(io: SioServer): void {
       if (!room) return;
       const isSpectator = room.state.spectators.includes(session.playerId);
       if (room.state.hostId !== session.playerId && !isSpectator) return;
+      // 房间关闭观众看牌时，观众不能开启上帝视角
+      if (isSpectator && !room.state.spectatorSeeCards) {
+        revealViewSockets.delete(socket.id);
+        return;
+      }
       if (enabled) {
         revealViewSockets.add(socket.id);
         // 开启后立即推送当前底牌与胜率

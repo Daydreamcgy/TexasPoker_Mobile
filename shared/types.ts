@@ -121,6 +121,7 @@ export interface RoomState {
   botIntelligence: 'rule' | 'deepseek'; // 机器人智能等级
   targetHands: number; // 目标对局手数（0 = 不限），达到后展示最终积分排名
   finished: boolean; // 是否已完成目标手数，进入最终排名
+  spectatorSeeCards: boolean; // 观众是否可以查看底牌/胜率（上帝视角）
   handNumber: number;
   players: PlayerState[];
   gameStarted: boolean;

@@ -60,6 +60,7 @@ export function createRoom(params: {
   maxPlayers: number;
   botIntelligence?: 'rule' | 'deepseek';
   targetHands?: number;
+  spectatorSeeCards?: boolean;
 }): { roomId: string; hostName: string } {
   let roomId = generateRoomId();
   while (rooms.has(roomId)) roomId = generateRoomId();
@@ -77,6 +78,7 @@ export function createRoom(params: {
     botIntelligence: params.botIntelligence || 'rule',
     targetHands: Math.max(0, Math.min(100, Number(params.targetHands) || 0)),
     finished: false,
+    spectatorSeeCards: params.spectatorSeeCards !== false,
     handNumber: 0,
     players: [],
     gameStarted: false,

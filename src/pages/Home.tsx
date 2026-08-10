@@ -42,6 +42,7 @@ export default function Home() {
   const [bigBlind, setBigBlind] = useState(20);
   const [maxPlayers, setMaxPlayers] = useState(8);
   const [targetHands, setTargetHands] = useState(10);
+  const [spectatorSeeCards, setSpectatorSeeCards] = useState(true);
   const [botIntelligence, setBotIntelligence] = useState<'rule' | 'deepseek'>('rule');
   const [deepSeekStatus, setDeepSeekStatus] = useState<'checking' | 'available' | 'unavailable'>('checking');
   const [deepSeekHint, setDeepSeekHint] = useState('');
@@ -168,6 +169,7 @@ export default function Home() {
           bigBlind,
           maxPlayers,
           targetHands,
+          spectatorSeeCards,
           botIntelligence,
         }),
       });
@@ -306,6 +308,29 @@ export default function Home() {
               <NumberField label="小盲注" value={smallBlind} onChange={setSmallBlind} min={1} step={1} />
               <NumberField label="大盲注" value={bigBlind} onChange={setBigBlind} min={2} step={1} />
               <NumberField label="对局手数" value={targetHands} onChange={setTargetHands} min={0} max={100} step={1} />
+              <div>
+                <label className="block text-xs text-amber-100/70 mb-1.5 tracking-wider uppercase">观众看牌</label>
+                <button
+                  type="button"
+                  onClick={() => setSpectatorSeeCards(v => !v)}
+                  className={`flex items-center justify-between w-full h-11 px-3 rounded-xl border transition ${
+                    spectatorSeeCards
+                      ? 'border-amber-400/60 bg-amber-500/15'
+                      : 'border-amber-500/25 bg-black/30'
+                  }`}
+                >
+                  <span className="text-xs text-amber-100/80">
+                    {spectatorSeeCards ? '可看底牌' : '不可看底牌'}
+                  </span>
+                  <span className={`relative w-11 h-6 rounded-full transition ${spectatorSeeCards ? 'bg-amber-400' : 'bg-gray-600'}`}>
+                    <span
+                      className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${
+                        spectatorSeeCards ? 'left-[22px]' : 'left-0.5'
+                      }`}
+                    />
+                  </span>
+                </button>
+              </div>
             </div>
             <p className="text-[10px] text-amber-100/40 -mt-2 landscape:hidden">对局手数：玩满后展示最终积分排名，0 = 不限</p>
 

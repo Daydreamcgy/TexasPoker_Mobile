@@ -9,7 +9,7 @@ const router: Router = Router();
 
 // 创建房间
 router.post('/', (req, res) => {
-  const { hostName, roomName, initialChips, smallBlind, bigBlind, maxPlayers, botIntelligence, targetHands } = req.body || {};
+  const { hostName, roomName, initialChips, smallBlind, bigBlind, maxPlayers, botIntelligence, targetHands, spectatorSeeCards } = req.body || {};
   if (!hostName || !roomName) {
     res.status(400).json({ success: false, error: '房主昵称与房名必填' });
     return;
@@ -29,6 +29,7 @@ router.post('/', (req, res) => {
     maxPlayers: max,
     botIntelligence: botIntel,
     targetHands: Number.isFinite(target) ? target : 0,
+    spectatorSeeCards: spectatorSeeCards !== false,
   });
   res.json({ success: true, roomId });
 });

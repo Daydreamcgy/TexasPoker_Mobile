@@ -69,12 +69,12 @@ export default function Room() {
 
   // 观众默认开启透视视角
   useEffect(() => {
-    if (isSpectator && !prevSpectatorRef.current) {
+    if (isSpectator && roomState?.spectatorSeeCards && !prevSpectatorRef.current) {
       setRevealView(true);
       socketRef.current.emit('game:spectator_toggle', true);
     }
     prevSpectatorRef.current = isSpectator;
-  }, [isSpectator, setRevealView]);
+  }, [isSpectator, roomState?.spectatorSeeCards, setRevealView]);
 
   // 加入房间
   useEffect(() => {
@@ -540,7 +540,7 @@ export default function Room() {
         </div>
 
         <div className="flex items-center gap-1.5 flex-shrink-0">
-          {(isHost || isSpectator) && roomState.gameStarted && (
+          {(isHost || (isSpectator && roomState.spectatorSeeCards)) && roomState.gameStarted && (
             <button
               onClick={handleToggleReveal}
               className={cn(
@@ -992,7 +992,7 @@ export default function Room() {
             )}
 
             {/* 上帝视角开关 */}
-            {(isHost || isSpectator) && roomState.gameStarted && (
+            {(isHost || (isSpectator && roomState.spectatorSeeCards)) && roomState.gameStarted && (
               <div className="px-4 py-3 border-t border-amber-500/15 flex items-center justify-between safe-bottom">
                 <span className="text-xs text-amber-100/70">上帝视角（查看全部底牌）</span>
                 <button
