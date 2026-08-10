@@ -458,6 +458,9 @@ export default function Room() {
     }
   }
   const winnerIds = new Set(showdownResult?.winners.map(w => w.playerId) || []);
+  // 自己弃牌后，在对局结束（摊牌或等待期间）可以亮牌
+  const canReveal = !!me?.isSitting && (!!me?.isFolded || !!me?.foldedLastHand) && !revealedMap.has(playerId || '')
+    && (roomState.phase === 'showdown' || (roomState.phase === 'waiting' && !!roomState.winners?.length));
 
   const seats = Array.from({ length: maxSeats }, (_, i) => i);
   const radiusX = portrait ? 44 : 44;
@@ -870,15 +873,6 @@ export default function Room() {
                       </span>
                     </div>
                   )}
-                  {/* 弃牌玩家可以在对局结束时亮牌 */}
-                  {roomState.phase === 'showdown' && player.isFolded && player.playerId === playerId && !revealedMap.has(player.playerId) && (
-                    <button
-                      onClick={() => socketRef.current.emit('game:reveal')}
-                      className="mt-1 px-2.5 py-1 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-200 text-[10px] font-display tracking-wider active:bg-amber-500/40"
-                    >
-                      摊牌
-                    </button>
-                  )}
                 </div>
               );
             })}
@@ -913,11 +907,19 @@ export default function Room() {
         <div className="absolute bottom-0 left-2 right-2 z-40 flex gap-2 pb-2 safe-bottom">
           <button
             onClick={() => setShowAddBot(true)}
-            className="flex-1 btn-3d btn-ivory !py-3 flex items-center justify-center gap-1.5 text-sm"
+            title="添加机器人"
+            className="w-12 btn-3d btn-ivory !px-0 flex items-center justify-center"
           >
-            <Bot className="w-4 h-4" />
-            添加机器人
+            <Bot className="w-5 h-5" />
           </button>
+          {canReveal && (
+            <button
+              onClick={() => socketRef.current.emit('game:reveal')}
+              className="flex-1 btn-3d btn-gold !py-3 flex items-center justify-center gap-2 text-sm"
+            >
+              摊牌
+            </button>
+          )}
           <button
             onClick={handleStart}
             className="flex-[1.4] btn-3d btn-gold !py-3 flex items-center justify-center gap-2 text-sm"
@@ -930,12 +932,21 @@ export default function Room() {
 
       {/* 操作栏 */}
       <div className="absolute bottom-0 left-0 right-0 z-40 px-2 pb-2 safe-bottom">
-        <ActionBar
-          prompt={isMyTurn ? actionPrompt : null}
-          myChips={myChips}
-          myCurrentBet={myCurrentBet}
-          onAction={handleAction}
-        />
+        {canReveal ? (
+          <button
+            onClick={() => socketRef.current.emit('game:reveal')}
+            className="w-full btn-3d btn-gold !py-3.5 flex items-center justify-center gap-2 text-base"
+          >
+            摊牌
+          </button>
+        ) : (
+          <ActionBar
+            prompt={isMyTurn ? actionPrompt : null}
+            myChips={myChips}
+            myCurrentBet={myCurrentBet}
+            onAction={handleAction}
+          />
+        )}
       </div>
 
       {/* 排行榜底栏 */}

@@ -330,12 +330,12 @@ export function bindSocketEvents(io: SioServer): void {
       const session = sessionMap.get(socket.id);
       if (!session) return;
       const room = getRoom(session.roomId);
-      if (!room || room.state.phase !== 'showdown') {
+      if (!room || (room.state.phase !== 'showdown' && room.state.phase !== 'waiting') || !room.state.winners) {
         ack?.({ success: false });
         return;
       }
       const player = room.players.find(p => p.playerId === session.playerId);
-      if (!player || !player.isSitting || !player.isFolded) {
+      if (!player || !player.isSitting || (!player.isFolded && !player.foldedLastHand)) {
         ack?.({ success: false });
         return;
       }

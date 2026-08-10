@@ -555,6 +555,7 @@ export function foldPlayerOnLeave(roomId: string, playerId: string): boolean {
   const player = room.players.find(p => p.playerId === playerId);
   if (!player || !player.isSitting || player.isFolded) return false;
   player.isFolded = true;
+  player.foldedLastHand = true;
   player.lastAction = 'fold';
   recordHandAction(room, player, 'fold', undefined, player.currentBet, room.state.pot);
   advanceTurn(room);
@@ -638,6 +639,7 @@ export function startNewHand(roomId: string, playerId: string): { success: boole
   // 重置玩家状态
   for (const p of room.players) {
     p.isFolded = false;
+    p.foldedLastHand = false;
     p.isAllIn = false;
     p.hasActed = false;
     p.currentBet = 0;
@@ -841,6 +843,7 @@ export function handleAction(roomId: string, playerId: string, action: PlayerAct
   switch (action.type) {
     case 'fold': {
       player.isFolded = true;
+      player.foldedLastHand = true;
       player.lastAction = 'fold';
       break;
     }
@@ -1108,7 +1111,8 @@ function updateScores(room: InternalRoom): void {
 // 获取摊牌结果详情
 export function getShowdownResult(roomId: string): ShowdownResult | null {
   const room = rooms.get(roomId);
-  if (!room || room.state.phase !== 'showdown' || !room.state.winners) return null;
+  if (!room || !room.state.winners) return null;
+  if (room.state.phase !== 'showdown' && room.state.phase !== 'waiting') return null;
   const revealed = room.players
     .filter(p => p.isSitting && p.showCards)
     .map(p => {

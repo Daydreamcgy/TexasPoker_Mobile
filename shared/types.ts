@@ -49,6 +49,7 @@ export interface PlayerState {
   seatIndex: number;
   isSitting: boolean;
   isFolded: boolean;
+  foldedLastHand?: boolean; // 本手是否弃过牌（摊牌/等待期间可亮牌）
   isAllIn: boolean;
   hasActed: boolean;
   currentBet: number;
