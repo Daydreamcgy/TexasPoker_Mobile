@@ -141,7 +141,12 @@ export default function PlayerSeat({
           <div className="text-[9px] text-amber-100/30">空位</div>
         )}
         {player.isSitting && !player.isFolded && (player.lastAction || player.currentBet > 0) && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div
+            className={cn(
+              'absolute flex items-center justify-center pointer-events-none',
+              isMe ? '-top-10 left-1/2 -translate-x-1/2 z-10' : 'inset-0',
+            )}
+          >
             <span className={cn(
               'px-2 py-0.5 rounded-full text-[11px] font-display tracking-wider whitespace-nowrap shadow-md animate-action-pop',
               player.lastAction === 'allin' ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-black' :
