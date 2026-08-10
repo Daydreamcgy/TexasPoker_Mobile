@@ -413,22 +413,29 @@ export default function Room() {
 
   const seats = Array.from({ length: maxSeats }, (_, i) => i);
   const radiusX = portrait ? 44 : 44;
-  const radiusY = portrait ? 24 : 20;
+  const radiusY = portrait ? 24 : 32;
   const sittingCount = players.filter(p => p.isSitting).length;
   const baseScale = sittingCount >= 14 ? 0.5 : sittingCount >= 11 ? 0.62 : sittingCount >= 9 ? 0.75 : sittingCount >= 7 ? 0.85 : 1;
-  const seatScale = baseScale * (portrait ? (sittingCount >= 5 ? 0.8 : 0.9) : 1);
+  const seatScale = baseScale * (portrait ? (sittingCount >= 5 ? 0.8 : 0.9) : (sittingCount >= 5 ? 0.85 : 0.95));
 
-  // 竖屏：玩家在左右两列竖排，自己在底部中间，全部位于牌桌外侧
+  // 竖屏：顶部一个座位 + 左右两列竖排 + 自己在底部中间，全部位于牌桌外侧
   const portraitSeatMap = new Map<number, { left: string; top: string }>();
   if (portrait && maxSeats <= 8) {
     const otherSeats = seats.filter(i => i !== mySeatIndex);
-    const leftSeats = otherSeats.filter((_, k) => k % 2 === 0);
-    const rightSeats = otherSeats.filter((_, k) => k % 2 === 1);
     otherSeats.forEach((seatIdx, k) => {
-      const isLeft = k % 2 === 0;
-      const group = isLeft ? leftSeats : rightSeats;
-      const rank = isLeft ? Math.floor(k / 2) : Math.floor((k - 1) / 2);
-      const y = group.length <= 1 ? 48 : 14 + (rank * 64) / (group.length - 1);
+      // 第一个其他座位固定在最上方（牌桌顶部）
+      if (k === 0) {
+        portraitSeatMap.set(seatIdx, { left: '50%', top: '10%' });
+        return;
+      }
+      const sideSeats = otherSeats.slice(1);
+      const leftGroup = sideSeats.filter((_, idx) => idx % 2 === 0);
+      const rightGroup = sideSeats.filter((_, idx) => idx % 2 === 1);
+      const j = k - 1;
+      const isLeft = j % 2 === 0;
+      const group = isLeft ? leftGroup : rightGroup;
+      const rank = Math.floor(j / 2);
+      const y = group.length <= 1 ? 48 : 18 + (rank * 52) / (group.length - 1);
       portraitSeatMap.set(seatIdx, {
         left: isLeft ? '12%' : '88%',
         top: `${y}%`,
@@ -499,6 +506,7 @@ export default function Room() {
           </div>
           <div className="text-[9px] text-amber-100/50 truncate">
             房号 {roomState.roomId} · 第 {roomState.handNumber} 手 · {players.length}/{roomState.maxPlayers} 人
+            {currentPlayerName && roomState.gameStarted && roomState.phase !== 'showdown' ? ` · 轮到 ${currentPlayerName}` : ''}
           </div>
         </div>
 
@@ -554,13 +562,6 @@ export default function Room() {
 
       {/* 主区域：牌桌 */}
       <main className="flex-1 relative overflow-hidden">
-        {/* 轮到谁（悬浮提示，不占桌面） */}
-        {currentPlayerName && roomState.phase !== 'showdown' && roomState.gameStarted && (
-          <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-[9px] text-amber-200 tracking-wider whitespace-nowrap pointer-events-none">
-            轮到 <span className="font-display text-amber-300">{currentPlayerName}</span>
-          </div>
-        )}
-
         {/* 座位与动画共用整个主区域坐标系，牌桌只占中间竖条 */}
         <div ref={tableRef} className="absolute inset-0">
           {/* 视觉牌桌：竖屏竖直胶囊桌，横屏椭圆桌 */}
