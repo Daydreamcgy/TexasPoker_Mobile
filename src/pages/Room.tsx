@@ -8,12 +8,13 @@ import PokerCard from '@/components/PokerCard';
 import PlayerSeat, { EmptySeat } from '@/components/PlayerSeat';
 import ActionBar from '@/components/ActionBar';
 import ChatSidebar from '@/components/ChatSidebar';
-import { EMOJIS } from '@/components/ChatSidebar';
 import ChipTray from '@/components/ChipTray';
 import { useIsPortrait } from '@/hooks/useIsPortrait';
 import { cn } from '@/lib/utils';
 import { BOT_ROLES } from '../../shared/roles';
 import type { PlayerAction, Card, SpectatorView } from '../../shared/types';
+
+const QUICK_EMOJIS = ['😂', '😄', '😭', '😡', '💩', '🍀', '😱', '🤔'];
 
 export default function Room() {
   const { roomId = '' } = useParams();
@@ -1234,7 +1235,7 @@ export default function Room() {
       {emojiPickerOpen && (
         <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[70]">
           <div className="grid grid-cols-4 gap-2 p-3 rounded-2xl bg-black/90 border border-amber-500/40 shadow-2xl animate-sheet-in">
-            {EMOJIS.slice(0, 8).map(e => (
+            {QUICK_EMOJIS.map(e => (
               <button
                 key={e}
                 onClick={() => {
