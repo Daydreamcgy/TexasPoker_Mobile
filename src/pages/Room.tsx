@@ -545,7 +545,7 @@ export default function Room() {
             </span>
           </div>
           <div className="text-[11px] text-amber-100/80 truncate">
-            房号 {roomState.roomId} · 第 {roomState.handNumber}{roomState.targetHands > 0 ? `/${roomState.targetHands}` : ''} 手 · {players.length}/{roomState.maxPlayers} 人
+            房号 {roomState.roomId}
             {currentPlayerName && roomState.gameStarted && roomState.phase !== 'showdown' ? ` · 轮到 ${currentPlayerName}` : ''}
           </div>
         </div>
