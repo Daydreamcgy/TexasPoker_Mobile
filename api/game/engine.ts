@@ -1110,7 +1110,7 @@ export function getShowdownResult(roomId: string): ShowdownResult | null {
   const room = rooms.get(roomId);
   if (!room || room.state.phase !== 'showdown' || !room.state.winners) return null;
   const revealed = room.players
-    .filter(p => p.isSitting && !p.isFolded && p.showCards)
+    .filter(p => p.isSitting && p.showCards)
     .map(p => {
       const seven = [...p.holeCardsInternal, ...room.state.communityCards];
       return {

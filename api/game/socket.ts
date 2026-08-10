@@ -326,6 +326,28 @@ export function bindSocketEvents(io: SioServer): void {
       }
     });
 
+    socket.on('game:reveal', (ack) => {
+      const session = sessionMap.get(socket.id);
+      if (!session) return;
+      const room = getRoom(session.roomId);
+      if (!room || room.state.phase !== 'showdown') {
+        ack?.({ success: false });
+        return;
+      }
+      const player = room.players.find(p => p.playerId === session.playerId);
+      if (!player || !player.isSitting || !player.isFolded) {
+        ack?.({ success: false });
+        return;
+      }
+      player.showCards = true;
+      const result = getShowdownResult(session.roomId);
+      if (result) {
+        io.to(session.roomId).emit('game:showdown', result);
+      }
+      io.to(session.roomId).emit('system:message', `${player.name} 亮出底牌`);
+      ack?.({ success: true });
+    });
+
     socket.on('game:action', (action: PlayerAction) => {
       const session = sessionMap.get(socket.id);
       if (!session) return;

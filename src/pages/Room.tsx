@@ -870,6 +870,15 @@ export default function Room() {
                       </span>
                     </div>
                   )}
+                  {/* 弃牌玩家可以在对局结束时亮牌 */}
+                  {roomState.phase === 'showdown' && player.isFolded && player.playerId === playerId && !revealedMap.has(player.playerId) && (
+                    <button
+                      onClick={() => socketRef.current.emit('game:reveal')}
+                      className="mt-1 px-2.5 py-1 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-200 text-[10px] font-display tracking-wider active:bg-amber-500/40"
+                    >
+                      摊牌
+                    </button>
+                  )}
                 </div>
               );
             })}

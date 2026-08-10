@@ -147,6 +147,7 @@ export interface ClientToServerEvents {
   'game:add_bot': (payload?: { role?: string; name?: string; personality?: string }, ack?: (res: { success: boolean; message?: string; botName?: string }) => void) => void;
   'game:remove_bot': (botId: string, ack?: (res: { success: boolean; message?: string; botName?: string }) => void) => void;
   'game:spectator_toggle': (enabled: boolean) => void;
+  'game:reveal': (ack?: (res: { success: boolean }) => void) => void;
   'chat:message': (text: string) => void;
 }
 
