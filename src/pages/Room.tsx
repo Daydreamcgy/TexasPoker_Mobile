@@ -924,11 +924,15 @@ export default function Room() {
           const pos = seatPos(botTalk.seatIndex);
           return (
             <div
-              className="absolute z-30 -translate-x-1/2 -translate-y-1/2 pointer-events-none animate-action-pop"
-              style={{ left: pos.left, top: pos.top }}
+              className="absolute z-30 pointer-events-none"
+              style={{ left: pos.left, top: pos.top, transform: 'translate(-50%, -50%)' }}
             >
-              <div className="relative px-3 py-1.5 rounded-xl bg-black/85 border border-amber-400/40 shadow-lg max-w-[180px]">
-                <div className="text-[18px] text-amber-100 leading-snug break-words">{botTalk.text}</div>
+              <div className="animate-action-pop">
+                <div className="relative px-3 py-1.5 rounded-xl bg-black/85 border border-amber-400/40 shadow-lg max-w-[180px]">
+                  <div className="text-[18px] text-amber-100 leading-snug [overflow-wrap:anywhere] max-w-[4.5em]">
+                    {botTalk.text}
+                  </div>
+                </div>
               </div>
             </div>
           );
