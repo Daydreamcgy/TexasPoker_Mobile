@@ -270,7 +270,7 @@ export default function Home() {
 
             <div className="grid grid-cols-2 landscape:grid-cols-4 gap-3">
               <NumberField label="初始筹码" value={initialChips} onChange={setInitialChips} min={200} step={100} icon={<Coins className="w-4 h-4" />} />
-              <NumberField label="最大人数" value={maxPlayers} onChange={v => setMaxPlayers(Math.min(16, Math.max(2, v)))} min={2} max={16} step={1} icon={<Users className="w-4 h-4" />} />
+              <NumberField label="最大人数" value={maxPlayers} onChange={v => setMaxPlayers(Math.min(16, Math.max(2, v)))} min={2} max={16} step={2} icon={<Users className="w-4 h-4" />} />
               <NumberField label="小盲注" value={smallBlind} onChange={setSmallBlind} min={1} step={1} />
               <NumberField label="大盲注" value={bigBlind} onChange={setBigBlind} min={2} step={1} />
             </div>
@@ -429,21 +429,41 @@ function NumberField({
   step?: number;
   icon?: React.ReactNode;
 }) {
+  const clamp = (v: number) => Math.min(max ?? Number.MAX_SAFE_INTEGER, Math.max(min ?? Number.MIN_SAFE_INTEGER, v));
+  const s = step || 1;
   return (
     <div>
       <label className="flex items-center gap-1 text-xs text-amber-100/70 mb-1.5 tracking-wider uppercase">
         {icon}
         {label}
       </label>
-      <input
-        type="number"
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        onChange={e => onChange(Number(e.target.value))}
-        className="w-full bg-black/40 border border-amber-500/40 rounded-xl px-3 py-3 text-base text-ivory outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition landscape:py-2"
-      />
+      <div className="flex items-stretch gap-1">
+        <button
+          type="button"
+          onClick={() => onChange(clamp(value - s))}
+          className="w-11 h-11 flex items-center justify-center rounded-xl bg-amber-500/15 active:bg-amber-500/35 text-amber-200 text-xl font-bold border border-amber-500/25 flex-shrink-0"
+          aria-label={`减少${label}`}
+        >
+          −
+        </button>
+        <input
+          type="number"
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          onChange={e => onChange(Number(e.target.value))}
+          className="flex-1 min-w-0 bg-black/40 border border-amber-500/40 rounded-xl px-2 py-3 text-center text-base text-ivory outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition landscape:py-2"
+        />
+        <button
+          type="button"
+          onClick={() => onChange(clamp(value + s))}
+          className="w-11 h-11 flex items-center justify-center rounded-xl bg-amber-500/15 active:bg-amber-500/35 text-amber-200 text-xl font-bold border border-amber-500/25 flex-shrink-0"
+          aria-label={`增加${label}`}
+        >
+          +
+        </button>
+      </div>
     </div>
   );
 }
