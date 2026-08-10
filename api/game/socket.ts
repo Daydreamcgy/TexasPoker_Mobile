@@ -38,6 +38,46 @@ const pendingBotRooms = new Set<string>();
 const revealViewSockets = new Set<string>();
 // 机器人发言限频：每个房间最近一次发言时间
 const lastBotTalkAt = new Map<string, number>();
+// 断线宽限：玩家在宽限期内重连则不弃牌（键：roomId:playerId）
+const disconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const DISCONNECT_GRACE_MS = 20000;
+
+function clearDisconnectTimer(roomId: string, playerId: string): void {
+  const key = `${roomId}:${playerId}`;
+  const timer = disconnectTimers.get(key);
+  if (timer) {
+    clearTimeout(timer);
+    disconnectTimers.delete(key);
+  }
+}
+
+function scheduleDisconnectFold(io: SioServer, roomId: string, playerId: string, playerName: string): void {
+  const key = `${roomId}:${playerId}`;
+  clearDisconnectTimer(roomId, playerId);
+  const timer = setTimeout(() => {
+    disconnectTimers.delete(key);
+    if (!roomExists(roomId)) return;
+    const player = getRoom(roomId)?.players.find(p => p.playerId === playerId);
+    if (!player || player.isConnected || !player.isSitting) return;
+    const didFold = foldPlayerOnLeave(roomId, playerId);
+    if (didFold) {
+      io.to(roomId).emit('system:message', `${playerName} 弃牌（长时间断线）`);
+    }
+    broadcastRoomState(io, roomId);
+    const state = getPublicState(roomId);
+    if (state?.phase === 'showdown') {
+      const showdownResult = getShowdownResult(roomId);
+      if (showdownResult) {
+        io.to(roomId).emit('game:showdown', showdownResult);
+      }
+    } else if (state?.gameStarted) {
+      promptNextPlayer(io, roomId);
+      autoPlayBots(io, roomId);
+    }
+    maybeRefreshSpectatorView(io, roomId);
+  }, DISCONNECT_GRACE_MS);
+  disconnectTimers.set(key, timer);
+}
 
 export function bindSocketEvents(io: SioServer): void {
   io.on('connection', (socket: SioSocket) => {
@@ -81,6 +121,7 @@ export function bindSocketEvents(io: SioServer): void {
       }
       sessionMap.set(socket.id, { roomId, playerId });
       socket.join(roomId);
+      clearDisconnectTimer(roomId, playerId);
       // 观众默认开启透视视角（可随时在 UI 中关闭）
       if (room?.state.spectators.includes(playerId)) {
         revealViewSockets.add(socket.id);
@@ -93,6 +134,28 @@ export function bindSocketEvents(io: SioServer): void {
       socket.emit('system:message', `欢迎 ${existing?.name || playerName} 加入房间`);
       // 观众加入/重连时立即收到当前底牌与胜率
       maybeRefreshSpectatorView(io, roomId);
+
+      // 牌局进行中重连：补发自己的底牌、牌型与行动提示，避免刷新后只剩牌背/无法操作
+      if (room?.state.gameStarted) {
+        const state = room.state;
+        const player = room.players.find(p => p.playerId === playerId);
+        if (player?.isSitting) {
+          const cards = getPlayerHoleCards(roomId, playerId);
+          if (cards.length > 0) {
+            socket.emit('game:new_hand', { handNumber: state.handNumber, yourCards: cards });
+          }
+          const myHand = getPlayerHandName(roomId, playerId);
+          if (myHand) {
+            socket.emit('game:my_hand', { handNumber: state.handNumber, handName: myHand });
+          }
+          if (player.seatIndex === state.currentPlayerIndex) {
+            const prompt = getActionPrompt(roomId, playerId);
+            if (prompt) {
+              socket.emit('game:action_required', prompt);
+            }
+          }
+        }
+      }
     });
 
     socket.on('room:leave', (ack) => {
@@ -104,6 +167,7 @@ export function bindSocketEvents(io: SioServer): void {
       const { roomId, playerId } = session;
       const player = getRoom(roomId)?.players.find(p => p.playerId === playerId);
       const name = player?.name || '玩家';
+      clearDisconnectTimer(roomId, playerId);
 
       // 如果游戏进行中且玩家在座未弃牌，自动弃牌
       const didFold = foldPlayerOnLeave(roomId, playerId);
@@ -288,30 +352,14 @@ export function bindSocketEvents(io: SioServer): void {
       const player = getRoom(roomId)?.players.find(p => p.playerId === playerId);
       const name = player?.name || '玩家';
 
-      // 如果游戏进行中且玩家在座未弃牌，自动弃牌（与 room:leave 一致）
-      const didFold = foldPlayerOnLeave(roomId, playerId);
-      if (didFold) {
-        io.to(roomId).emit('system:message', `${name} 弃牌（断开连接）`);
-      }
+      // 断线后不立即弃牌：给宽限期重连，超时仍未重连才弃牌
+      scheduleDisconnectFold(io, roomId, playerId, name);
 
       setPlayerConnection(roomId, playerId, false);
       sessionMap.delete(socket.id);
       if (roomExists(roomId)) {
         broadcastRoomState(io, roomId);
         io.to(roomId).emit('system:message', `${name} 断开连接`);
-
-        // 如果自动弃牌后进入了摊牌阶段，发送摊牌结果
-        const state = getPublicState(roomId);
-        if (state?.phase === 'showdown') {
-          const showdownResult = getShowdownResult(roomId);
-          if (showdownResult) {
-            io.to(roomId).emit('game:showdown', showdownResult);
-          }
-        } else if (state?.gameStarted) {
-          // 继续推进游戏（可能是机器人行动）
-          promptNextPlayer(io, roomId);
-          autoPlayBots(io, roomId);
-        }
         maybeRefreshSpectatorView(io, roomId);
       }
     });

@@ -62,6 +62,7 @@ export default function PlayerSeat({
   compact = false,
 }: PlayerSeatProps) {
   const [revealed, setRevealed] = useState(false);
+  const displayName = player.name.includes('·') ? player.name.split('·').pop()! : player.name;
 
   useEffect(() => {
     if (hideCards) {
@@ -99,8 +100,8 @@ export default function PlayerSeat({
           ? <span title={player.personality ? `角色设定：${player.personality}` : '机器人'}><BotIcon className="w-2.5 h-2.5 text-purple-300 flex-shrink-0" /></span>
           : <User className="w-2.5 h-2.5 text-amber-100/70 flex-shrink-0" />}
         {isHost && <Crown className="w-2.5 h-2.5 text-yellow-400 flex-shrink-0" />}
-        <span className={cn('text-[10px] font-medium truncate', compact ? 'max-w-[42px]' : 'max-w-[64px]', isMe ? 'text-amber-300' : 'text-amber-100')}>
-          {player.name}
+        <span className={cn('text-[10px] font-medium truncate', compact ? 'max-w-[48px]' : 'max-w-[64px]', isMe ? 'text-amber-300' : 'text-amber-100')}>
+          {displayName}
         </span>
         {player.isBot && <span className="text-[7px] px-1 rounded bg-purple-700/80 text-purple-100 font-display flex-shrink-0">AI</span>}
       </div>
