@@ -7,10 +7,42 @@ export default function ChatSidebar({ open, onToggle }: { open: boolean; onToggl
   const messages = useGameStore(s => s.chatMessages);
   const [text, setText] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const justOpenedRef = useRef(false);
+  const [viewportH, setViewportH] = useState<number | null>(null);
 
   useEffect(() => {
+    // 打开时直接定位到底部，不做滚动动画
+    if (open) {
+      justOpenedRef.current = true;
+      const el = listRef.current;
+      if (el) el.scrollTop = el.scrollHeight;
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (justOpenedRef.current) {
+      justOpenedRef.current = false;
+      return;
+    }
+    // 只有新消息时才平滑滚到底
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, open]);
+
+  // 输入法弹出时，抽屉高度跟随可见区域，输入框不会被键盘挡住
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => setViewportH(vv.height);
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+    };
+  }, []);
 
   function send() {
     const t = text.trim();
@@ -22,7 +54,7 @@ export default function ChatSidebar({ open, onToggle }: { open: boolean; onToggl
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 animate-fade-in">
+    <div className="fixed inset-x-0 top-0 z-50 flex justify-end bg-black/60 animate-fade-in" style={{ height: viewportH ?? '100%' }}>
       <div className="w-[min(88vw,360px)] h-full flex flex-col bg-[#14100c]/95 backdrop-blur-xl border-l border-amber-500/30 animate-drawer-in">
         {/* 标题栏 */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-amber-500/20 flex-shrink-0 safe-top">
@@ -39,7 +71,7 @@ export default function ChatSidebar({ open, onToggle }: { open: boolean; onToggl
         </div>
 
         {/* 消息列表 */}
-        <div className="flex-1 overflow-y-auto scroll-thin px-3 py-2 space-y-1.5 min-h-0">
+        <div ref={listRef} className="flex-1 overflow-y-auto scroll-thin px-3 py-2 space-y-1.5 min-h-0">
           {messages.length === 0 ? (
             <div className="text-center text-amber-100/30 text-sm py-8">暂无消息</div>
           ) : (
