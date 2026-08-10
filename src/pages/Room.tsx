@@ -487,7 +487,7 @@ export default function Room() {
       // 10 人以上：顶部 3 个与底部 3 个镜像对称，中间两侧竖排，顶部留出信息区
       const topSeats = otherSeats.slice(0, 3);
       topSeats.forEach((seatIdx, k) => {
-        portraitSeatMap.set(seatIdx, { left: ['12%', '50%', '88%'][k], top: '20%' });
+        portraitSeatMap.set(seatIdx, { left: ['12%', '50%', '88%'][k], top: '18%' });
       });
       const rest = otherSeats.slice(3);
       const leftGroup = rest.filter((_, j) => j % 2 === 0);
@@ -550,7 +550,7 @@ export default function Room() {
   return (
     <div className="h-dvh w-full flex flex-col bg-[#2b1810] overflow-hidden relative select-none">
       {/* 顶部信息栏 */}
-      <header className="flex items-center justify-between gap-1.5 px-2 py-1.5 bg-gradient-to-b from-[#2b1810] via-black/70 to-black/60 border-b border-amber-500/40 flex-shrink-0 z-30 safe-top">
+      <header className="flex items-center justify-between gap-1.5 px-2 py-1 bg-gradient-to-b from-[#2b1810] via-black/70 to-black/60 border-b border-amber-500/40 flex-shrink-0 z-30 safe-top">
         <button
           onClick={handleLeave}
           className="btn-3d btn-blood !p-2.5 flex items-center justify-center"
