@@ -456,7 +456,7 @@ export default function Room() {
   const baseScale = sittingCount >= 14 ? 0.5 : sittingCount >= 11 ? 0.62 : sittingCount >= 9 ? 0.75 : sittingCount >= 7 ? 0.85 : 1;
   // 竖屏空间充裕，人数多时也不用缩太小
   const seatScale = portrait
-    ? (sittingCount >= 14 ? 0.7 : sittingCount >= 11 ? 0.8 : sittingCount >= 9 ? 0.9 : 1)
+    ? (sittingCount >= 14 ? 0.56 : sittingCount >= 11 ? 0.8 : sittingCount >= 9 ? 0.9 : 1)
     : (sittingCount >= 14 ? 0.5 : sittingCount >= 11 ? 0.62 : sittingCount >= 9 ? 0.75 : sittingCount >= 7 ? 0.85 : 1);
 
   // 竖屏：顶部一个座位 + 左右两列竖排 + 自己在底部中间，全部位于牌桌外侧
@@ -484,10 +484,10 @@ export default function Room() {
         });
       });
     } else {
-      // 10 人以上：顶部 3 个 + 左右两列，自己仍在底部
+      // 10 人以上：顶部 3 个与底部 3 个镜像对称，中间两侧竖排，顶部留出信息区
       const topSeats = otherSeats.slice(0, 3);
       topSeats.forEach((seatIdx, k) => {
-        portraitSeatMap.set(seatIdx, { left: ['16%', '50%', '84%'][k], top: '8%' });
+        portraitSeatMap.set(seatIdx, { left: ['12%', '50%', '88%'][k], top: '20%' });
       });
       const rest = otherSeats.slice(3);
       const leftGroup = rest.filter((_, j) => j % 2 === 0);
@@ -496,7 +496,7 @@ export default function Room() {
         const isLeft = j % 2 === 0;
         const group = isLeft ? leftGroup : rightGroup;
         const rank = Math.floor(j / 2);
-        const y = group.length <= 1 ? 48 : 22 + (rank * 58) / (group.length - 1);
+        const y = group.length <= 1 ? 58 : 36 + (rank * 44) / (group.length - 1);
         portraitSeatMap.set(seatIdx, {
           left: isLeft ? '12%' : '88%',
           top: `${y}%`,
@@ -550,7 +550,7 @@ export default function Room() {
   return (
     <div className="h-dvh w-full flex flex-col bg-[#2b1810] overflow-hidden relative select-none">
       {/* 顶部信息栏 */}
-      <header className="flex items-center justify-between gap-1.5 px-2 py-1.5 bg-black/60 border-b border-amber-500/40 flex-shrink-0 z-30 safe-top">
+      <header className="flex items-center justify-between gap-1.5 px-2 py-1.5 bg-gradient-to-b from-[#2b1810] via-black/70 to-black/60 border-b border-amber-500/40 flex-shrink-0 z-30 safe-top">
         <button
           onClick={handleLeave}
           className="btn-3d btn-blood !p-2.5 flex items-center justify-center"
