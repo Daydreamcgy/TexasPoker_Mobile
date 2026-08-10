@@ -3,7 +3,7 @@ import { MessageSquare, X, Send } from 'lucide-react';
 import { useGameStore } from '@/store/gameStore';
 import { getSocket } from '@/lib/socket';
 
-const EMOJIS = [
+export const EMOJIS = [
   '😂', '😄', '😭', '😡', '😱', '🤔', '😎',
   '😅', '🤣', '😤', '💩', '🎉', '👍', '👎',
   '❤️', '💔', '🔥', '💰', '🍀', '🃏', '🙏',

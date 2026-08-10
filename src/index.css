@@ -533,6 +533,15 @@ button {
   animation: fade-in 0.2s ease-out both;
 }
 
+/* 说话气泡流水线：旧气泡被顶上去 */
+@keyframes talk-up {
+  from { transform: translate(-50%, -50%); }
+  to { transform: translate(-50%, -150%); }
+}
+.animate-talk-up {
+  animation: talk-up 0.25s ease-out forwards;
+}
+
 /* 手机竖屏时压缩操作按钮内边距 */
 @media (max-width: 480px) {
   .btn-3d {

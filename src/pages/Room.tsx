@@ -8,6 +8,7 @@ import PokerCard from '@/components/PokerCard';
 import PlayerSeat, { EmptySeat } from '@/components/PlayerSeat';
 import ActionBar from '@/components/ActionBar';
 import ChatSidebar from '@/components/ChatSidebar';
+import { EMOJIS } from '@/components/ChatSidebar';
 import ChipTray from '@/components/ChipTray';
 import { useIsPortrait } from '@/hooks/useIsPortrait';
 import { cn } from '@/lib/utils';
@@ -47,8 +48,10 @@ export default function Room() {
   const [potCenter, setPotCenter] = useState({ l: '50%', t: '56%' });
   const [shuffling, setShuffling] = useState(false);
   const [dealing, setDealing] = useState(false);
-  const [botTalk, setBotTalk] = useState<{ playerId: string; name: string; seatIndex: number; text: string } | null>(null);
-  const botTalkTimer = useRef<any>(null);
+  const [talkBubbles, setTalkBubbles] = useState<Array<{ id: number; playerId: string; name: string; seatIndex: number; text: string }>>([]);
+  const talkIdRef = useRef(0);
+  const talkTimersRef = useRef<Map<number, number>>(new Map());
+  const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
   const [showAddBot, setShowAddBot] = useState(false);
   const [tickerMsgs, setTickerMsgs] = useState<Array<{ id: number; text: string }>>([]);
   const tickerIdRef = useRef(0);
@@ -160,9 +163,7 @@ export default function Room() {
     }
 
     function onBotTalk(info: { playerId: string; name: string; seatIndex: number; text: string }) {
-      setBotTalk(info);
-      if (botTalkTimer.current) clearTimeout(botTalkTimer.current);
-      botTalkTimer.current = setTimeout(() => setBotTalk(null), 4000);
+      pushTalk(info.playerId, info.name, info.seatIndex, info.text);
     }
 
     function onChat(msg: any) {
@@ -173,9 +174,7 @@ export default function Room() {
       if (!msg.system && msg.playerId) {
         const p = useGameStore.getState().roomState?.players.find(pp => pp.playerId === msg.playerId);
         if (p && p.seatIndex >= 0) {
-          setBotTalk({ playerId: msg.playerId, name: p.name, seatIndex: p.seatIndex, text: msg.text });
-          if (botTalkTimer.current) clearTimeout(botTalkTimer.current);
-          botTalkTimer.current = setTimeout(() => setBotTalk(null), 4000);
+          pushTalk(msg.playerId, p.name, p.seatIndex, msg.text);
         }
       }
     }
@@ -319,6 +318,15 @@ export default function Room() {
     };
   }, []);
 
+  // 卸载时清理说话气泡定时器
+  useEffect(() => {
+    const timers = talkTimersRef.current;
+    return () => {
+      for (const t of timers.values()) window.clearTimeout(t);
+      timers.clear();
+    };
+  }, []);
+
   // 发牌动画
   useEffect(() => {
     if (!roomState) return;
@@ -433,6 +441,20 @@ export default function Room() {
     } catch {
       // 浏览器不支持时忽略
     }
+  }
+
+  // 说话气泡入队：新气泡顶上来，最多同时显示两个，旧的自动消失
+  function pushTalk(playerId: string, name: string, seatIndex: number, text: string) {
+    const id = ++talkIdRef.current;
+    setTalkBubbles(prev => {
+      const next = [...prev, { id, playerId, name, seatIndex, text }];
+      return next.length > 2 ? next.slice(next.length - 2) : next;
+    });
+    const timer = window.setTimeout(() => {
+      setTalkBubbles(prev => prev.filter(b => b.id !== id));
+      talkTimersRef.current.delete(id);
+    }, 3500);
+    talkTimersRef.current.set(id, timer);
   }
 
   // 加载与错误状态
@@ -905,8 +927,26 @@ export default function Room() {
                     equity={equity}
                     equityLeader={equityLeader}
                     handName={handName}
+                    onClick={player.playerId === playerId ? () => setEmojiPickerOpen(v => !v) : undefined}
                     compact
                   />
+                  {/* 点自己的卡片弹出常用表情 */}
+                  {player.playerId === playerId && emojiPickerOpen && (
+                    <div className="absolute -top-14 left-1/2 -translate-x-1/2 z-40 flex gap-1 p-1.5 rounded-xl bg-black/85 border border-amber-500/30 animate-fade-in">
+                      {EMOJIS.slice(0, 8).map(e => (
+                        <button
+                          key={e}
+                          onClick={() => {
+                            pushTalk(player.playerId, player.name, player.seatIndex, e);
+                            setEmojiPickerOpen(false);
+                          }}
+                          className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 active:bg-amber-500/20 text-xl"
+                        >
+                          {e}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {revealed && !canSeeAll && (
                     <div className="mt-0.5 text-center">
                       <span className="px-1.5 py-px rounded-full bg-black/45 border border-amber-400/35 text-amber-200 text-[8px] font-display tracking-wider whitespace-nowrap shadow-sm">
@@ -919,24 +959,28 @@ export default function Room() {
             })}
         </div>
 
-        {/* 机器人发言气泡 */}
-        {botTalk && (() => {
-          const pos = seatPos(botTalk.seatIndex);
+        {/* 说话气泡（最多同时两个，旧的被顶上去） */}
+        {talkBubbles.map((b, idx) => {
+          const pos = seatPos(b.seatIndex);
+          const isPushed = talkBubbles.length === 2 && idx === 0 && talkBubbles[0].seatIndex === talkBubbles[1].seatIndex;
           return (
             <div
-              className="absolute z-30 pointer-events-none"
-              style={{ left: pos.left, top: pos.top, transform: 'translate(-50%, -50%)' }}
+              key={b.id}
+              className={cn('absolute z-30 pointer-events-none', isPushed && 'animate-talk-up')}
+              style={isPushed
+                ? { left: pos.left, top: pos.top }
+                : { left: pos.left, top: pos.top, transform: 'translate(-50%, -50%)' }}
             >
               <div className="animate-action-pop">
                 <div className="relative px-3 py-1.5 rounded-xl bg-black/85 border border-amber-400/40 shadow-lg max-w-[180px]">
                   <div className="text-[18px] text-amber-100 leading-snug break-words max-w-[9em]">
-                    {botTalk.text}
+                    {b.text}
                   </div>
                 </div>
               </div>
             </div>
           );
-        })()}
+        })}
 
         {/* 错误提示 */}
         {errorMessage && (
@@ -1195,6 +1239,11 @@ export default function Room() {
 
       {/* 聊天抽屉 */}
       <ChatSidebar open={chatOpen} onToggle={() => setChatOpen(false)} />
+
+      {/* 表情选择器打开时，点其它地方关闭 */}
+      {emojiPickerOpen && (
+        <div className="fixed inset-0 z-30" onClick={() => setEmojiPickerOpen(false)} />
+      )}
     </div>
   );
 }

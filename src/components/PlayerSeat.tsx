@@ -26,6 +26,7 @@ interface PlayerSeatProps {
   equityLeader?: boolean;
   handName?: string;
   compact?: boolean;
+  onClick?: () => void;
 }
 
 const ACTION_LABEL: Record<string, string> = {
@@ -56,6 +57,7 @@ export default function PlayerSeat({
   equityLeader = false,
   handName,
   compact = false,
+  onClick,
 }: PlayerSeatProps) {
   const [revealed, setRevealed] = useState(false);
   const displayName = player.name.includes('·') ? player.name.split('·').pop()! : player.name;
@@ -77,6 +79,7 @@ export default function PlayerSeat({
 
   return (
     <div
+      onClick={onClick}
       className={cn(
         'player-seat relative flex flex-col items-center rounded-lg px-1.5 py-1',
         'bg-black/55 backdrop-blur-sm border border-white/10',
