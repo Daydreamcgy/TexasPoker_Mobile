@@ -150,7 +150,8 @@ export default function Room() {
 
     function onChat(msg: any) {
       addChatMessage(msg);
-      if (!chatOpenRef.current) setUnreadCount(n => n + 1);
+      // 只统计真人发言，系统/过程消息不计数
+      if (!msg.system && !chatOpenRef.current) setUnreadCount(n => n + 1);
     }
 
     function onSystem(text: string) {
@@ -545,7 +546,7 @@ export default function Room() {
             </span>
           </div>
           <div className="text-[11px] text-amber-100/80 truncate">
-            房号 {roomState.roomId}
+            房号 {roomState.roomId} · 第 {roomState.handNumber}{roomState.targetHands > 0 ? `/${roomState.targetHands}` : ''} 手
             {currentPlayerName && roomState.gameStarted && roomState.phase !== 'showdown' ? ` · 轮到 ${currentPlayerName}` : ''}
           </div>
         </div>
