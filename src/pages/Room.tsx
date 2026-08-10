@@ -1232,19 +1232,21 @@ export default function Room() {
 
       {/* 点自己卡片弹出的常用表情面板 */}
       {emojiPickerOpen && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] grid grid-cols-4 gap-2 p-3 rounded-2xl bg-black/90 border border-amber-500/40 shadow-2xl animate-sheet-in">
-          {EMOJIS.slice(0, 8).map(e => (
-            <button
-              key={e}
-              onClick={() => {
-                pushTalk(playerId, playerName, mySeatIndex, e);
-                setEmojiPickerOpen(false);
-              }}
-              className="w-11 h-11 flex items-center justify-center rounded-lg bg-white/5 active:bg-amber-500/20 text-2xl"
-            >
-              {e}
-            </button>
-          ))}
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[70]">
+          <div className="grid grid-cols-4 gap-2 p-3 rounded-2xl bg-black/90 border border-amber-500/40 shadow-2xl animate-sheet-in">
+            {EMOJIS.slice(0, 8).map(e => (
+              <button
+                key={e}
+                onClick={() => {
+                  pushTalk(playerId, playerName, mySeatIndex, e);
+                  setEmojiPickerOpen(false);
+                }}
+                className="w-11 h-11 flex items-center justify-center rounded-lg bg-white/5 active:bg-amber-500/20 text-2xl"
+              >
+                {e}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
