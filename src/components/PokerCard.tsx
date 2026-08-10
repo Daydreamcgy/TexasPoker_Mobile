@@ -13,11 +13,11 @@ interface PokerCardProps {
 }
 
 const SIZE_MAP = {
-  xxs: { w: 'w-7', h: 'h-11', text: 'text-[9px]', suit: 'text-2xl' },
-  xs: { w: 'w-9', h: 'h-[52px]', text: 'text-[11px]', suit: 'text-3xl' },
-  sm: { w: 'w-12', h: 'h-16', text: 'text-xs', suit: 'text-4xl' },
-  md: { w: 'w-[60px]', h: 'h-[84px]', text: 'text-sm', suit: 'text-5xl' },
-  lg: { w: 'w-20', h: 'h-28', text: 'text-base', suit: 'text-6xl' },
+  xxs: { w: 'w-7', h: 'h-11', text: 'text-[9px]', suit: 'text-lg' },
+  xs: { w: 'w-9', h: 'h-[52px]', text: 'text-[11px]', suit: 'text-2xl' },
+  sm: { w: 'w-12', h: 'h-16', text: 'text-xs', suit: 'text-3xl' },
+  md: { w: 'w-[60px]', h: 'h-[84px]', text: 'text-sm', suit: 'text-4xl' },
+  lg: { w: 'w-20', h: 'h-28', text: 'text-base', suit: 'text-5xl' },
 };
 
 export default function PokerCard({

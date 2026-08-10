@@ -39,7 +39,7 @@ export default function Home() {
   const [initialChips, setInitialChips] = useState(1000);
   const [smallBlind, setSmallBlind] = useState(10);
   const [bigBlind, setBigBlind] = useState(20);
-  const [maxPlayers, setMaxPlayers] = useState(6);
+  const [maxPlayers, setMaxPlayers] = useState(8);
   const [botIntelligence, setBotIntelligence] = useState<'rule' | 'deepseek'>('rule');
   const [deepSeekStatus, setDeepSeekStatus] = useState<'checking' | 'available' | 'unavailable'>('checking');
   const [deepSeekHint, setDeepSeekHint] = useState('');

@@ -751,7 +751,7 @@ export default function Room() {
                     className="absolute"
                     style={{ left: pos.left, top: pos.top, transform: `translate(-50%, -50%) scale(${seatScale})` }}
                   >
-                    <div className="px-2 py-1 rounded-full bg-black/45 border border-white/10 text-[10px] text-amber-100/50 whitespace-nowrap">
+                    <div className="px-2 py-1 rounded-full bg-gray-800/70 border border-gray-500/30 text-[10px] text-gray-300 whitespace-nowrap">
                       {shortName} · 已弃牌
                     </div>
                   </div>
@@ -843,23 +843,6 @@ export default function Room() {
             })}
         </div>
 
-        {/* 摊牌横幅 */}
-        {showdownResult && showdownResult.winners.length > 0 && roomState.phase !== 'waiting' && (
-          <div className="absolute top-[12%] left-1/2 -translate-x-1/2 z-40 pointer-events-none w-[92%]">
-            <div className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-600/90 via-yellow-400/90 to-amber-600/90 border-2 border-amber-200 shadow-2xl flex items-center justify-center gap-2 animate-pulse">
-              <Trophy className="w-5 h-5 text-amber-900 flex-shrink-0" />
-              <div className="min-w-0">
-                <div className="font-display text-sm text-amber-900 font-black tracking-wider truncate">
-                  {showdownResult.winners.map(w => players.find(p => p.playerId === w.playerId)?.name).join(' & ')} 获胜!
-                </div>
-                <div className="text-amber-900/80 text-[10px] truncate">
-                  {showdownResult.winners[0].hand?.name} · 赢得 {formatChips(showdownResult.winners.reduce((s, w) => s + w.amount, 0))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* 机器人发言气泡 */}
         {botTalk && (() => {
           const pos = seatPos(botTalk.seatIndex);
@@ -886,7 +869,7 @@ export default function Room() {
 
       {/* 等待阶段：房主操作 */}
       {isHost && !roomState.gameStarted && roomState.phase === 'waiting' && (
-        <div className="absolute bottom-20 left-3 right-3 z-40 flex gap-2 safe-bottom">
+        <div className="absolute bottom-0 left-2 right-2 z-40 flex gap-2 pb-2 safe-bottom">
           <button
             onClick={() => setShowAddBot(true)}
             className="flex-1 btn-3d btn-ivory !py-3 flex items-center justify-center gap-1.5 text-sm"
