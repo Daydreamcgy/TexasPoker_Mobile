@@ -53,7 +53,6 @@ export default function Room() {
   const tickerIdRef = useRef(0);
   const prevHandRef = useRef(0);
   const initialSyncRef = useRef(true);
-  const prevSpectatorRef = useRef(false);
   const portrait = useIsPortrait();
 
   const isSpectator = roomState ? roomState.spectators.includes(playerId || '') : false;
@@ -93,15 +92,6 @@ export default function Room() {
     }, 1000);
     return () => clearInterval(interval);
   }, [roomState?.currentPlayerIndex, actionPrompt, playerId]);
-
-  // 观众默认开启透视视角
-  useEffect(() => {
-    if (isSpectator && roomState?.spectatorSeeCards && !prevSpectatorRef.current) {
-      setRevealView(true);
-      socketRef.current.emit('game:spectator_toggle', true);
-    }
-    prevSpectatorRef.current = isSpectator;
-  }, [isSpectator, roomState?.spectatorSeeCards, setRevealView]);
 
   // 加入房间
   useEffect(() => {
@@ -398,10 +388,16 @@ export default function Room() {
 
   function handleSit(seatIndex: number) {
     socketRef.current.emit('game:sit', seatIndex, () => {});
+    // 入座后回到普通视角，权限由服务端强制收回
+    setRevealView(false);
+    setSpectatorView(null);
   }
 
   function handleStand() {
     socketRef.current.emit('game:stand');
+    // 离席转观众也回到普通视角，需手动开启上帝视角
+    setRevealView(false);
+    setSpectatorView(null);
   }
 
   function handleAction(action: PlayerAction) {

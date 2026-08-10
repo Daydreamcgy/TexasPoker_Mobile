@@ -125,10 +125,6 @@ export function bindSocketEvents(io: SioServer): void {
       sessionMap.set(socket.id, { roomId, playerId });
       socket.join(roomId);
       clearDisconnectTimer(roomId, playerId);
-      // 观众默认开启透视视角（可随时在 UI 中关闭）
-      if (room?.state.spectators.includes(playerId) && room.state.spectatorSeeCards) {
-        revealViewSockets.add(socket.id);
-      }
       setPlayerConnection(roomId, playerId, true);
       ack({ success: true, playerId, isHost: room?.state.hostId === playerId });
 
@@ -215,6 +211,8 @@ export function bindSocketEvents(io: SioServer): void {
       const ok = sitDown(session.roomId, session.playerId, seatIndex);
       ack(ok);
       if (ok) {
+        // 入座后强制收回上帝视角，座位玩家不允许看别人底牌
+        revealViewSockets.delete(socket.id);
         broadcastRoomState(io, session.roomId);
         if (wasBroke) {
           io.to(session.roomId).emit('system:message', `${name} 带码入座`);
@@ -231,9 +229,8 @@ export function bindSocketEvents(io: SioServer): void {
       const name = player?.name || '玩家';
       if (standUp(session.roomId, session.playerId)) {
         const room = getRoom(session.roomId);
-        if (room?.state.spectators.includes(session.playerId) && room.state.spectatorSeeCards) {
-          revealViewSockets.add(socket.id);
-        }
+        // 离席转观众也不自动开上帝视角，需要手动开启
+        revealViewSockets.delete(socket.id);
         broadcastRoomState(io, session.roomId);
         io.to(session.roomId).emit('system:message', `${name} 离开座位，转为观众`);
       }
