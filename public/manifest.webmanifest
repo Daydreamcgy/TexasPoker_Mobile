@@ -4,7 +4,7 @@
   "description": "朋友之间的手机德州扑克",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#0f1a12",
   "theme_color": "#0f1a12",
   "icons": [

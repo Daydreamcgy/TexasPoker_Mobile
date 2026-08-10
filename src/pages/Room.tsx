@@ -378,12 +378,15 @@ export default function Room() {
     if (!next) setSpectatorView(null);
   }
 
-  function toggleFullscreen() {
+  async function toggleFullscreen() {
     try {
       if (document.fullscreenElement) {
-        document.exitFullscreen();
+        await document.exitFullscreen();
+        (screen.orientation as any)?.unlock?.();
       } else {
-        document.documentElement.requestFullscreen?.();
+        await document.documentElement.requestFullscreen?.();
+        // 全屏时锁定竖屏，避免自动横屏
+        (screen.orientation as any)?.lock?.('portrait')?.catch?.(() => {});
       }
     } catch {
       // 浏览器不支持时忽略

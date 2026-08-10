@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, Plus, LogIn, RefreshCw, Users, Coins, Dices, Bot, BrainCircuit } from 'lucide-react';
+import { Sparkles, Plus, LogIn, RefreshCw, Users, Coins, Dices, Bot, BrainCircuit, Maximize, Minimize } from 'lucide-react';
 import { useGameStore } from '@/store/gameStore';
 import { connectSocket } from '@/lib/socket';
 
@@ -33,6 +33,7 @@ export default function Home() {
 
   const [playerName, setPlayerName] = useState(DEFAULT_NAME);
   const [loading, setLoading] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // 创建房间表单
   const [roomName, setRoomName] = useState('');
@@ -66,6 +67,26 @@ export default function Home() {
     checkDeepSeekStatus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+        (screen.orientation as any)?.unlock?.();
+      } else {
+        await document.documentElement.requestFullscreen?.();
+        (screen.orientation as any)?.lock?.('portrait')?.catch?.(() => {});
+      }
+    } catch {
+      // 浏览器不支持时忽略
+    }
+  }
 
   async function refreshRooms() {
     setListLoading(true);
@@ -182,6 +203,15 @@ export default function Home() {
 
   return (
     <div className="h-dvh w-full relative overflow-hidden felt-texture">
+      {/* 全屏入口 */}
+      <button
+        onClick={toggleFullscreen}
+        className="absolute top-3 right-3 z-20 p-3 rounded-full bg-black/50 border border-amber-400/30 text-amber-200/80 active:bg-amber-500/10 transition"
+        title={isFullscreen ? '退出全屏' : '全屏'}
+      >
+        {isFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
+      </button>
+
       {/* 浮动扑克牌粒子 */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {particles.map(p => (
