@@ -838,6 +838,7 @@ export default function Room() {
                           'bg-white/10 text-amber-100',
                         )}>
                           {ACTION_TEXT[player.lastAction]}
+                          {player.lastAction !== 'check' && player.lastAction !== 'fold' ? ` ${formatChips(player.currentBet)}` : ''}
                         </span>
                       )}
                     </div>

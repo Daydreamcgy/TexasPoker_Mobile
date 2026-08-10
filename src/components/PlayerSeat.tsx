@@ -160,7 +160,11 @@ export default function PlayerSeat({
               player.lastAction === 'check' ? 'bg-blue-700/90 text-white' :
               'bg-black/60 text-amber-200/90',
             )}>
-              {player.lastAction ? ACTION_LABEL[player.lastAction] : `下注 ${formatChips(player.currentBet)}`}
+              {player.lastAction === 'check'
+                ? '过牌'
+                : player.lastAction
+                  ? `${ACTION_LABEL[player.lastAction]} ${formatChips(player.currentBet)}`
+                  : `下注 ${formatChips(player.currentBet)}`}
             </span>
           </div>
         )}
