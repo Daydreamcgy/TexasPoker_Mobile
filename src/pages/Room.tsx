@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import { BOT_ROLES } from '../../shared/roles';
 import type { PlayerAction, Card, SpectatorView } from '../../shared/types';
 
-const QUICK_EMOJIS = ['😂', '😄', '😭', '😡', '💩', '🍀', '😱', '🤔'];
+const QUICK_EMOJIS = ['😂', '😄', '😭', '😡', '💩', '🍀', '😱', '😎'];
 
 export default function Room() {
   const { roomId = '' } = useParams();
