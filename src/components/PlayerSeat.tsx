@@ -144,11 +144,11 @@ export default function PlayerSeat({
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <span className={cn(
               'px-2 py-0.5 rounded-full text-[11px] font-display tracking-wider whitespace-nowrap shadow-md animate-action-pop',
-              player.lastAction === 'allin' ? 'bg-red-600 text-white' :
-              player.lastAction === 'raise' ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-black' :
-              player.lastAction === 'call' ? 'bg-emerald-600/80 text-white' :
-              player.lastAction === 'check' ? 'bg-blue-700/90 text-white' :
-              'bg-black/60 text-amber-200/90',
+              player.lastAction === 'allin' ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-black' :
+              player.lastAction === 'raise' ? 'bg-orange-600 text-white' :
+              player.lastAction === 'call' ? 'bg-emerald-600 text-white' :
+              player.lastAction === 'check' ? 'bg-blue-700 text-white' :
+              'bg-black text-amber-200',
             )}>
               {player.lastAction === 'check'
                 ? '过牌'

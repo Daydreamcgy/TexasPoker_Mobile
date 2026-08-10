@@ -822,11 +822,11 @@ export default function Room() {
                       {player.lastAction && (
                         <span className={cn(
                           'px-2 py-1 rounded-full text-[10px] font-display tracking-wider',
-                          player.lastAction === 'fold' ? 'bg-red-900/80 text-red-200' :
-                          player.lastAction === 'allin' ? 'bg-red-600 text-white' :
-                          player.lastAction === 'raise' ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-black' :
-                          player.lastAction === 'call' ? 'bg-emerald-600/80 text-white' :
-                          'bg-white/10 text-amber-100',
+                          player.lastAction === 'fold' ? 'bg-red-900 text-red-200' :
+                          player.lastAction === 'allin' ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-black' :
+                          player.lastAction === 'raise' ? 'bg-orange-600 text-white' :
+                          player.lastAction === 'call' ? 'bg-emerald-600 text-white' :
+                          'bg-blue-700 text-white',
                         )}>
                           {player.lastAction === 'allin' ? 'ALL IN' : ACTION_TEXT[player.lastAction]}
                           {player.lastAction !== 'check' && player.lastAction !== 'fold' ? ` ${formatChips(player.currentBet)}` : ''}
