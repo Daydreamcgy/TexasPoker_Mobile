@@ -113,8 +113,8 @@ export default function PlayerSeat({
         {isMe && <span className="text-[9px] text-amber-400/70 flex-shrink-0">(我)</span>}
       </div>
 
-      {/* 手牌 */}
-      <div className="flex gap-0.5 min-h-[52px] items-center justify-center">
+      {/* 手牌 + 行动标识 */}
+      <div className="relative flex gap-0.5 min-h-[52px] items-center justify-center w-full">
         {player.isSitting ? (
           showCards && cards && cards.length > 0 ? (
             revealed && !hideCards ? (
@@ -150,6 +150,20 @@ export default function PlayerSeat({
         ) : (
           <div className="text-[9px] text-amber-100/30">空位</div>
         )}
+        {player.isSitting && !player.isFolded && (player.lastAction || player.currentBet > 0) && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <span className={cn(
+              'px-1.5 py-px rounded-full text-[9px] font-display tracking-wider whitespace-nowrap shadow-md animate-action-pop',
+              player.lastAction === 'allin' ? 'bg-red-600 text-white' :
+              player.lastAction === 'raise' ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-black' :
+              player.lastAction === 'call' ? 'bg-emerald-600/80 text-white' :
+              player.lastAction === 'check' ? 'bg-white/10 text-amber-100' :
+              'bg-black/60 text-amber-200/90',
+            )}>
+              {player.lastAction ? ACTION_LABEL[player.lastAction] : `下注 ${formatChips(player.currentBet)}`}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* 筹码 + 胜率 */}
@@ -171,24 +185,6 @@ export default function PlayerSeat({
           </span>
         </div>
       )}
-
-      {/* 下注 / 最近行动 */}
-      <div className="h-[16px] mt-0.5 flex items-center justify-center">
-        {player.lastAction ? (
-          <span className={cn(
-            'text-[10px] px-1.5 py-px rounded-full font-display tracking-wider animate-action-pop',
-            player.lastAction === 'fold' ? 'bg-red-900/80 text-red-200' :
-            player.lastAction === 'allin' ? 'bg-red-600 text-white' :
-            player.lastAction === 'raise' ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-black' :
-            player.lastAction === 'call' ? 'bg-emerald-600/80 text-white' :
-            'bg-white/10 text-amber-100'
-          )}>
-            {ACTION_LABEL[player.lastAction]}
-          </span>
-        ) : player.currentBet > 0 ? (
-          <span className="text-[10px] text-amber-200/70 font-mono">下注 {formatChips(player.currentBet)}</span>
-        ) : null}
-      </div>
 
       {/* 全下标识 */}
       {player.isAllIn && (
