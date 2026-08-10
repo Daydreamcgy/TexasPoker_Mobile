@@ -87,15 +87,21 @@ export default function PlayerSeat({
         isWinner && 'winner',
       )}
     >
-      {/* 名字行：庄家/大小盲在名字前面，机器人/AI 图标去掉 */}
+      {/* 徽章行：庄家/大小盲/房主移到名字上方 */}
+      {(isDealer || isSmallBlind || isBigBlind || isHost) && (
+        <div className="flex items-center justify-center gap-0.5 mb-0.5">
+          {isDealer && <span className="w-3 h-3 rounded-full bg-white text-black text-[7px] font-bold flex items-center justify-center shadow-md flex-shrink-0">D</span>}
+          {isSmallBlind && <span className="w-3 h-3 rounded-full bg-blue-600 text-white text-[7px] font-bold flex items-center justify-center shadow-md flex-shrink-0">SB</span>}
+          {isBigBlind && <span className="w-3 h-3 rounded-full bg-purple-600 text-white text-[7px] font-bold flex items-center justify-center shadow-md flex-shrink-0">BB</span>}
+          {isHost && <Crown className="w-2.5 h-2.5 text-yellow-400 flex-shrink-0" />}
+        </div>
+      )}
+
+      {/* 名字独占一行，尽量完整显示 */}
       <div className="flex items-center justify-center gap-0.5 w-full mb-1">
-        {isDealer && <span className="w-3.5 h-3.5 rounded-full bg-white text-black text-[8px] font-bold flex items-center justify-center shadow-md flex-shrink-0">D</span>}
-        {isSmallBlind && <span className="w-3.5 h-3.5 rounded-full bg-blue-600 text-white text-[8px] font-bold flex items-center justify-center shadow-md flex-shrink-0">SB</span>}
-        {isBigBlind && <span className="w-3.5 h-3.5 rounded-full bg-purple-600 text-white text-[8px] font-bold flex items-center justify-center shadow-md flex-shrink-0">BB</span>}
-        <span className={cn('text-[11px] font-medium truncate', compact ? 'max-w-[44px]' : 'max-w-[64px]', isMe ? 'text-amber-300' : 'text-amber-100')}>
+        <span className={cn('text-[11px] font-medium truncate', compact ? 'max-w-[64px]' : 'max-w-[80px]', isMe ? 'text-amber-300' : 'text-amber-100')}>
           {displayName}
         </span>
-        {isHost && <Crown className="w-2.5 h-2.5 text-yellow-400 flex-shrink-0" />}
         {isMe && <span className="text-[9px] text-amber-400/70 flex-shrink-0">(我)</span>}
       </div>
 
