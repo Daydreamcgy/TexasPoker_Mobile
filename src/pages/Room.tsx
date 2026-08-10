@@ -929,7 +929,7 @@ export default function Room() {
             >
               <div className="animate-action-pop">
                 <div className="relative px-3 py-1.5 rounded-xl bg-black/85 border border-amber-400/40 shadow-lg max-w-[180px]">
-                  <div className="text-[18px] text-amber-100 leading-snug [overflow-wrap:anywhere] max-w-[4.5em]">
+                  <div className="text-[18px] text-amber-100 leading-snug break-words max-w-[9em]">
                     {botTalk.text}
                   </div>
                 </div>
