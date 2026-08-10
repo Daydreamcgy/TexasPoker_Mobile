@@ -484,24 +484,23 @@ export default function Room() {
         });
       });
     } else {
-      // 10 人以上：顶部 3 个与底部 3 个镜像对称，中间两侧竖排，顶部留出信息区
+      // 10 人以上：顶部 3 个与底部 3 个镜像对称；左右两列从顶到底完全等距
       const topSeats = otherSeats.slice(0, 3);
-      topSeats.forEach((seatIdx, k) => {
-        portraitSeatMap.set(seatIdx, { left: ['12%', '50%', '88%'][k], top: '18%' });
-      });
       const rest = otherSeats.slice(3);
       const leftGroup = rest.filter((_, j) => j % 2 === 0);
       const rightGroup = rest.filter((_, j) => j % 2 === 1);
-      rest.forEach((seatIdx, j) => {
-        const isLeft = j % 2 === 0;
-        const group = isLeft ? leftGroup : rightGroup;
-        const rank = Math.floor(j / 2);
-        const y = group.length <= 1 ? 58 : 36 + (rank * 44) / (group.length - 1);
-        portraitSeatMap.set(seatIdx, {
-          left: isLeft ? '12%' : '88%',
-          top: `${y}%`,
+      const topY = 18;
+      const bottomY = 80;
+      const placeColumn = (seats: number[], x: string) => {
+        const n = seats.length;
+        seats.forEach((seatIdx, k) => {
+          const y = n <= 1 ? 49 : topY + (k * (bottomY - topY)) / (n - 1);
+          portraitSeatMap.set(seatIdx, { left: x, top: `${y}%` });
         });
-      });
+      };
+      placeColumn([topSeats[0], ...leftGroup], '12%');
+      placeColumn([topSeats[2], ...rightGroup], '88%');
+      portraitSeatMap.set(topSeats[1], { left: '50%', top: `${topY}%` });
     }
     if (mySeatIndex >= 0) {
       portraitSeatMap.set(mySeatIndex, { left: '50%', top: '80%' });

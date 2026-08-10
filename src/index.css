@@ -505,7 +505,7 @@ button {
 }
 
 .safe-top {
-  padding-top: max(env(safe-area-inset-top), 2px);
+  padding-top: max(env(safe-area-inset-top) - 16px, 2px);
 }
 
 /* 抽屉/底栏动画 */
