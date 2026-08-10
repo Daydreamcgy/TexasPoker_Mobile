@@ -828,7 +828,7 @@ export default function Room() {
                           player.lastAction === 'call' ? 'bg-emerald-600/80 text-white' :
                           'bg-white/10 text-amber-100',
                         )}>
-                          {ACTION_TEXT[player.lastAction]}
+                          {player.lastAction === 'allin' ? 'ALL IN' : ACTION_TEXT[player.lastAction]}
                           {player.lastAction !== 'check' && player.lastAction !== 'fold' ? ` ${formatChips(player.currentBet)}` : ''}
                         </span>
                       )}

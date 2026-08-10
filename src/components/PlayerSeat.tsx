@@ -152,9 +152,11 @@ export default function PlayerSeat({
             )}>
               {player.lastAction === 'check'
                 ? '过牌'
-                : player.lastAction
-                  ? `${ACTION_LABEL[player.lastAction]} ${formatChips(player.currentBet)}`
-                  : `下注 ${formatChips(player.currentBet)}`}
+                : player.lastAction === 'allin'
+                  ? `ALL IN ${formatChips(player.currentBet)}`
+                  : player.lastAction
+                    ? `${ACTION_LABEL[player.lastAction]} ${formatChips(player.currentBet)}`
+                    : `下注 ${formatChips(player.currentBet)}`}
             </span>
           </div>
         )}
@@ -177,13 +179,6 @@ export default function PlayerSeat({
           <span className="px-1.5 py-px rounded-full bg-black/45 border border-amber-400/35 text-amber-200 text-[9px] font-display tracking-wider whitespace-nowrap shadow-sm">
             {handName}
           </span>
-        </div>
-      )}
-
-      {/* 全下标识 */}
-      {player.isAllIn && (
-        <div className="absolute -top-12 left-1/2 -translate-x-1/2 px-1.5 py-px rounded-full bg-yellow-500 text-black text-[8px] font-display font-bold tracking-wider shadow-md z-20 whitespace-nowrap">
-          ALL IN
         </div>
       )}
 
