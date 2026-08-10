@@ -102,7 +102,6 @@ export default function PlayerSeat({
         <span className={cn('text-[11px] font-medium truncate', compact ? 'max-w-[64px]' : 'max-w-[80px]', isMe ? 'text-amber-300' : 'text-amber-100')}>
           {displayName}
         </span>
-        {isMe && <span className="text-[9px] text-amber-400/70 flex-shrink-0">(我)</span>}
       </div>
 
       {/* 手牌 + 行动标识 */}
