@@ -34,6 +34,7 @@ export default function Room() {
   const [confirmReveal, setConfirmReveal] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
+  const [leaveMenuOpen, setLeaveMenuOpen] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
   const [collectAnim, setCollectAnim] = useState<{ playerId: string; amount: number; name: string } | null>(null);
   const [betAnims, setBetAnims] = useState<Array<{ key: number; playerId: string; seatIndex: number }>>([]);
@@ -558,9 +559,9 @@ export default function Room() {
       {/* 顶部信息栏 */}
       <header className="flex items-center justify-between gap-1.5 px-2 py-1 bg-gradient-to-b from-[#2b1810] via-black/70 to-black/60 border-b border-amber-500/40 flex-shrink-0 z-30 safe-top">
         <button
-          onClick={handleLeave}
+          onClick={() => setLeaveMenuOpen(true)}
           className="btn-3d btn-blood !p-2.5 flex items-center justify-center"
-          title="离开房间"
+          title="离开"
         >
           <LogOut className="w-4 h-4" />
         </button>
@@ -942,13 +943,6 @@ export default function Room() {
       {isHost && !roomState.gameStarted && roomState.phase === 'waiting' && (
         <div className="absolute bottom-0 left-2 right-2 z-40 flex gap-2 pb-2 safe-bottom">
           <button
-            onClick={handleStand}
-            title="离席"
-            className="w-12 btn-3d btn-blood !px-0 flex items-center justify-center"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
-          <button
             onClick={() => setShowAddBot(true)}
             title="添加机器人"
             className="w-12 btn-3d btn-ivory !px-0 flex items-center justify-center"
@@ -981,13 +975,6 @@ export default function Room() {
             className="w-full btn-3d btn-gold !py-3.5 flex items-center justify-center gap-2 text-base"
           >
             摊牌
-          </button>
-        ) : !roomState.gameStarted && me?.isSitting && !isHost ? (
-          <button
-            onClick={handleStand}
-            className="w-full btn-3d btn-ivory !py-3 flex items-center justify-center gap-2 text-sm"
-          >
-            离席
           </button>
         ) : (
           <ActionBar
@@ -1162,6 +1149,43 @@ export default function Room() {
               </button>
               <button onClick={() => setShowAddBot(false)} className="btn-3d btn-ivory !py-3 px-5 text-sm">取消</button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* 离开菜单：左上角按钮点开，自己选离席还是离开房间 */}
+      {leaveMenuOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 animate-fade-in"
+          onClick={() => setLeaveMenuOpen(false)}
+        >
+          <div
+            className="glass-card rounded-2xl p-5 w-[min(320px,90vw)] space-y-3"
+            onClick={e => e.stopPropagation()}
+          >
+            <h3 className="font-display text-amber-200 text-base flex items-center gap-2">
+              <LogOut className="w-4 h-4" />
+              离开
+            </h3>
+            <button
+              onClick={() => { setLeaveMenuOpen(false); handleStand(); }}
+              disabled={roomState.gameStarted || !me?.isSitting}
+              className="btn-3d btn-ivory w-full !py-3 flex items-center justify-center gap-2 text-sm disabled:opacity-40"
+            >
+              离开座位
+            </button>
+            <button
+              onClick={() => { setLeaveMenuOpen(false); handleLeave(); }}
+              className="btn-3d btn-blood w-full !py-3 flex items-center justify-center gap-2 text-sm"
+            >
+              离开房间
+            </button>
+            <button
+              onClick={() => setLeaveMenuOpen(false)}
+              className="btn-3d btn-ivory w-full !py-2.5 text-sm"
+            >
+              取消
+            </button>
           </div>
         </div>
       )}
