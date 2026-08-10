@@ -966,7 +966,10 @@ export default function Room() {
           return (
             <div
               key={b.id}
-              className={cn('absolute z-30 pointer-events-none', isPushed && 'animate-talk-up')}
+              className={cn(
+                'absolute pointer-events-none',
+                isPushed ? 'animate-talk-up z-20 opacity-70' : 'z-30',
+              )}
               style={{
                 left: `clamp(90px, ${pos.left}, calc(100% - 90px))`,
                 top: `clamp(70px, ${pos.top}, calc(100% - 70px))`,
