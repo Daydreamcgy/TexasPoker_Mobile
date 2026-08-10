@@ -967,9 +967,11 @@ export default function Room() {
             <div
               key={b.id}
               className={cn('absolute z-30 pointer-events-none', isPushed && 'animate-talk-up')}
-              style={isPushed
-                ? { left: pos.left, top: pos.top }
-                : { left: pos.left, top: pos.top, transform: 'translate(-50%, -50%)' }}
+              style={{
+                left: `clamp(90px, ${pos.left}, calc(100% - 90px))`,
+                top: `clamp(70px, ${pos.top}, calc(100% - 70px))`,
+                ...(isPushed ? {} : { transform: 'translate(-50%, -50%)' }),
+              }}
             >
               <div className="animate-action-pop">
                 <div className="relative px-3 py-1.5 rounded-xl bg-black/85 border border-amber-400/40 shadow-lg max-w-[180px]">
