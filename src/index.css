@@ -70,6 +70,14 @@ body {
   pointer-events: none;
 }
 
+/* 竖直胶囊桌（手机竖屏） */
+.wood-rail-capsule {
+  border-radius: 2.5rem;
+}
+.wood-rail-capsule::after {
+  border-radius: 2.35rem;
+}
+
 /* 公共牌专属区域（board zone） */
 .board-zone {
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.2) 100%);
@@ -94,8 +102,6 @@ body {
 
 /* 扑克牌 */
 .poker-card {
-  width: 60px;
-  height: 84px;
   background: linear-gradient(135deg, #ffffff 0%, var(--ivory) 100%);
   border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
@@ -125,7 +131,7 @@ body {
 .poker-card.red { color: var(--blood); }
 .poker-card.black { color: var(--ink); }
 .poker-card .corner-tl, .poker-card .corner-br {
-  font-size: 14px;
+  font-size: inherit;
   line-height: 1;
 }
 .poker-card .corner-br {
@@ -137,7 +143,7 @@ body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 28px;
+  font-size: inherit;
   opacity: 0.9;
 }
 

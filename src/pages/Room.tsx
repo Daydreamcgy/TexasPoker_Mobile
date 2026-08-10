@@ -411,33 +411,40 @@ export default function Room() {
   }
   const winnerIds = new Set(showdownResult?.winners.map(w => w.playerId) || []);
 
-  // 椭圆座位坐标 —— 当前玩家始终在正下方
   const seats = Array.from({ length: maxSeats }, (_, i) => i);
   const radiusX = portrait ? 44 : 44;
-  const radiusY = portrait ? 24 : 28;
+  const radiusY = portrait ? 24 : 20;
   const sittingCount = players.filter(p => p.isSitting).length;
   const baseScale = sittingCount >= 14 ? 0.5 : sittingCount >= 11 ? 0.62 : sittingCount >= 9 ? 0.75 : sittingCount >= 7 ? 0.85 : 1;
-  const seatScale = baseScale * (portrait ? (sittingCount >= 5 ? 0.72 : 0.85) : 1);
+  const seatScale = baseScale * (portrait ? (sittingCount >= 5 ? 0.8 : 0.9) : 1);
+
+  // 竖屏：玩家在左右两列竖排，自己在底部中间，全部位于牌桌外侧
+  const portraitSeatMap = new Map<number, { left: string; top: string }>();
+  if (portrait && maxSeats <= 8) {
+    const otherSeats = seats.filter(i => i !== mySeatIndex);
+    const leftSeats = otherSeats.filter((_, k) => k % 2 === 0);
+    const rightSeats = otherSeats.filter((_, k) => k % 2 === 1);
+    otherSeats.forEach((seatIdx, k) => {
+      const isLeft = k % 2 === 0;
+      const group = isLeft ? leftSeats : rightSeats;
+      const rank = isLeft ? Math.floor(k / 2) : Math.floor((k - 1) / 2);
+      const y = group.length <= 1 ? 48 : 14 + (rank * 64) / (group.length - 1);
+      portraitSeatMap.set(seatIdx, {
+        left: isLeft ? '12%' : '88%',
+        top: `${y}%`,
+      });
+    });
+    if (mySeatIndex >= 0) {
+      portraitSeatMap.set(mySeatIndex, { left: '50%', top: '80%' });
+    }
+  }
 
   function seatPos(i: number, extraX = 0, extraY = 0) {
-    // 竖屏且人数不多时：对手在顶部一排，自己固定在底部
-    if (portrait && maxSeats <= 6) {
-      if (mySeatIndex >= 0 && i === mySeatIndex) {
-        return {
-          left: `${50 + extraX}%`,
-          top: `${50 + radiusY + extraY}%`,
-        };
-      }
-      const count = maxSeats;
-      const k = mySeatIndex >= 0 ? (i - mySeatIndex + count) % count : i;
-      const slot = mySeatIndex >= 0 ? k - 1 : k;
-      const slots = mySeatIndex >= 0 ? count - 2 : count - 1;
-      const x = slots <= 0
-        ? 50
-        : 50 + ((slot - slots / 2) * 76) / slots;
+    const mapped = portraitSeatMap.get(i);
+    if (mapped) {
       return {
-        left: `${Math.min(92, Math.max(8, x)) + extraX}%`,
-        top: `${24 + extraY}%`,
+        left: `${parseFloat(mapped.left) + extraX}%`,
+        top: `${parseFloat(mapped.top) + extraY}%`,
       };
     }
     const offset = mySeatIndex >= 0 ? mySeatIndex : 0;
@@ -462,6 +469,14 @@ export default function Room() {
   const rankedPlayers = [...players]
     .filter(p => p.isSitting)
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+
+  const ACTION_TEXT: Record<string, string> = {
+    fold: '弃牌',
+    check: '过牌',
+    call: '跟注',
+    raise: '加注',
+    allin: '全下',
+  };
 
   return (
     <div className="h-dvh w-full flex flex-col bg-[#2b1810] overflow-hidden relative select-none">
@@ -539,25 +554,36 @@ export default function Room() {
 
       {/* 主区域：牌桌 */}
       <main className="flex-1 relative overflow-hidden">
-        <div className="absolute inset-0 flex items-center justify-center p-1">
+        {/* 轮到谁（悬浮提示，不占桌面） */}
+        {currentPlayerName && roomState.phase !== 'showdown' && roomState.gameStarted && (
+          <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-[9px] text-amber-200 tracking-wider whitespace-nowrap pointer-events-none">
+            轮到 <span className="font-display text-amber-300">{currentPlayerName}</span>
+          </div>
+        )}
+
+        {/* 座位与动画共用整个主区域坐标系，牌桌只占中间竖条 */}
+        <div ref={tableRef} className="absolute inset-0">
+          {/* 视觉牌桌：竖屏竖直胶囊桌，横屏椭圆桌 */}
           <div
-            ref={tableRef}
             className={cn(
-              'relative',
+              'absolute wood-rail',
               portrait
-                ? 'w-[min(96vw,600px)] h-[min(56dvh,460px)]'
-                : 'w-[min(96vw,920px)] h-[min(56dvh,380px)]',
+                ? 'left-[21%] right-[21%] top-[9%] bottom-[24%] rounded-[2.5rem] wood-rail-capsule'
+                : 'left-[3%] right-[3%] top-[5%] bottom-[10%] rounded-[50%]',
             )}
           >
-            {/* 木质边框 */}
-            <div className="absolute inset-0 rounded-[50%] wood-rail" />
             {/* 绒布桌面 */}
-            <div className="absolute inset-[3%] rounded-[50%] felt-texture overflow-hidden">
+            <div
+              className={cn(
+                'absolute inset-[3%] felt-texture overflow-hidden',
+                portrait ? 'rounded-[2.2rem]' : 'rounded-[50%]',
+              )}
+            >
               {/* 中央区域：公共牌 + 底池 */}
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
                 {!roomState.gameStarted && roomState.phase === 'waiting' && (
-                  <div className="text-center px-6">
-                    <div className="text-amber-300/60 font-display text-xs tracking-[0.3em] uppercase">
+                  <div className="text-center px-4">
+                    <div className="text-amber-300/60 font-display text-[11px] tracking-[0.3em] uppercase">
                       {isHost ? '点击下方「开始游戏」' : '等待房主开始游戏...'}
                     </div>
                   </div>
@@ -567,7 +593,12 @@ export default function Room() {
                 {shuffling && (() => {
                   const seatedList = players.filter(p => p.isSitting);
                   return (
-                    <div className="absolute inset-0 z-20 rounded-[50%] bg-black/40 overflow-hidden pointer-events-none">
+                    <div
+                      className={cn(
+                        'absolute inset-0 z-20 bg-black/40 overflow-hidden pointer-events-none',
+                        portrait ? 'rounded-[2.2rem]' : 'rounded-[50%]',
+                      )}
+                    >
                       {seatedList.flatMap((p, ti) =>
                         [0, 1].map((cardIdx) => {
                           const pos = seatPos(p.seatIndex);
@@ -591,23 +622,23 @@ export default function Room() {
 
                 {/* 阶段提示 */}
                 {roomState.gameStarted && (
-                  <div className="text-amber-300/60 font-display text-[10px] tracking-[0.4em] uppercase">
+                  <div className="text-amber-300/60 font-display text-[9px] tracking-[0.4em] uppercase">
                     {phaseLabel(roomState.phase)}
                   </div>
                 )}
 
                 {/* 公共牌区 */}
-                <div className="board-zone relative rounded-xl px-3 py-2">
+                <div className="board-zone relative rounded-xl px-2 py-1.5">
                   <div className="absolute -top-2 left-1/2 -translate-x-1/2 px-2 text-[8px] text-amber-400/60 tracking-[0.3em] uppercase bg-emerald-800/80 rounded-full border border-amber-500/30 whitespace-nowrap">
                     公共牌
                   </div>
-                  <div className="flex gap-1.5 items-center">
+                  <div className="flex gap-1 items-center">
                     {[0, 1, 2, 3, 4].map(i => {
                       const card = roomState.communityCards[i];
                       if (card) {
-                        return <PokerCard key={i} card={card} size={portrait ? 'xs' : 'sm'} animateFlip />;
+                        return <PokerCard key={i} card={card} size={portrait ? 'xxs' : 'sm'} animateFlip />;
                       }
-                      return <PokerCard key={i} size={portrait ? 'xs' : 'sm'} back className="opacity-60" />;
+                      return <PokerCard key={i} size={portrait ? 'xxs' : 'sm'} back className="opacity-60" />;
                     })}
                   </div>
                 </div>
@@ -621,15 +652,9 @@ export default function Room() {
                     当前下注 <span className="font-mono text-amber-300">{roomState.currentBet}</span>
                   </div>
                 )}
-
-                {/* 轮到谁 */}
-                {currentPlayerName && roomState.phase !== 'showdown' && roomState.gameStarted && (
-                  <div className="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-[9px] text-amber-200 tracking-wider whitespace-nowrap">
-                    轮到 <span className="font-display text-amber-300">{currentPlayerName}</span>
-                  </div>
-                )}
               </div>
             </div>
+          </div>
 
             {/* 收码动画：筹码从底池飞向赢家座位 */}
             {collectAnim && (() => {
@@ -716,6 +741,51 @@ export default function Room() {
                 : (canSeeAll && spectatorView?.handNumber === roomState.handNumber
                   ? spectatorView.handName[player.playerId]
                   : undefined);
+
+              // 横屏：自己在底部用横向手牌栏，避免被操作栏遮挡
+              if (player.playerId === playerId && !portrait) {
+                return (
+                  <div key={i} className="absolute left-1/2 -translate-x-1/2 z-20" style={{ bottom: '78px' }}>
+                    <div className="flex items-center gap-3 rounded-2xl bg-black/65 backdrop-blur-md border border-amber-500/40 px-4 py-2 shadow-2xl">
+                      <div className="flex gap-1">
+                        {myCards.length > 0
+                          ? myCards.map((c, ci) => (
+                              <PokerCard key={ci} card={c as any} size="sm" animateFlip highlight={winnerIds.has(player.playerId)} />
+                            ))
+                          : (
+                            <>
+                              <PokerCard back size="sm" />
+                              <PokerCard back size="sm" />
+                            </>
+                          )}
+                      </div>
+                      <div className="leading-tight">
+                        <div className="text-xs text-amber-200 font-medium">{player.name}</div>
+                        <div className="flex items-center gap-1 mt-0.5">
+                          <span className="chip-icon chip-gold sm" />
+                          <span className="font-display text-sm text-amber-300 font-bold">{formatChips(player.chips)}</span>
+                        </div>
+                        {handName && (
+                          <div className="text-[9px] text-amber-200/70">{handName}</div>
+                        )}
+                      </div>
+                      {player.lastAction && (
+                        <span className={cn(
+                          'px-2 py-1 rounded-full text-[10px] font-display tracking-wider',
+                          player.lastAction === 'fold' ? 'bg-red-900/80 text-red-200' :
+                          player.lastAction === 'allin' ? 'bg-red-600 text-white' :
+                          player.lastAction === 'raise' ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-black' :
+                          player.lastAction === 'call' ? 'bg-emerald-600/80 text-white' :
+                          'bg-white/10 text-amber-100',
+                        )}>
+                          {ACTION_TEXT[player.lastAction]}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
+
               return (
                 <div
                   key={i}
@@ -755,7 +825,6 @@ export default function Room() {
                 </div>
               );
             })}
-          </div>
         </div>
 
         {/* 摊牌横幅 */}

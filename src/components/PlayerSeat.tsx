@@ -112,21 +112,21 @@ export default function PlayerSeat({
             revealed && !hideCards ? (
               cards.map((c, i) => (
                 <div key={i} className={cn(player.lastAction === 'fold' && 'animate-fold')}>
-                  <PokerCard card={c as any} size={compact ? 'xxs' : 'xs'} animateFlip highlight={isWinner} />
+                  <PokerCard card={c as any} size="xs" animateFlip highlight={isWinner} />
                 </div>
               ))
             ) : (
               <>
-                <PokerCard back size={compact ? 'xxs' : 'xs'} />
-                <PokerCard back size={compact ? 'xxs' : 'xs'} />
+                <PokerCard back size="xs" />
+                <PokerCard back size="xs" />
               </>
             )
           ) : player.isFolded ? (
             <div className="text-[9px] text-amber-100/40 italic animate-fold">已弃牌</div>
           ) : (
             <>
-              <PokerCard back size={compact ? 'xxs' : 'xs'} />
-              <PokerCard back size={compact ? 'xxs' : 'xs'} />
+              <PokerCard back size="xs" />
+              <PokerCard back size="xs" />
             </>
           )
         ) : (
