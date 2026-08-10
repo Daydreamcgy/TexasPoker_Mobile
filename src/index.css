@@ -421,16 +421,17 @@ body {
 input[type="range"].raise-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 6px;
+  height: 8px;
   background: linear-gradient(to right, var(--gold) 0%, var(--gold) var(--val, 50%), rgba(0,0,0,0.4) var(--val, 50%));
   border-radius: 3px;
   outline: none;
+  touch-action: none;
 }
 input[type="range"].raise-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 26px;
+  height: 26px;
   background: radial-gradient(circle at 30% 30%, var(--gold-bright), var(--gold));
   border: 2px solid var(--wood-dark);
   border-radius: 50%;
@@ -438,8 +439,8 @@ input[type="range"].raise-slider::-webkit-slider-thumb {
   box-shadow: 0 2px 6px rgba(0,0,0,0.5);
 }
 input[type="range"].raise-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 26px;
+  height: 26px;
   background: var(--gold);
   border: 2px solid var(--wood-dark);
   border-radius: 50%;

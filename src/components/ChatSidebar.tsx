@@ -32,7 +32,7 @@ export default function ChatSidebar({ open, onToggle }: { open: boolean; onToggl
           </h3>
           <button
             onClick={onToggle}
-            className="p-2 rounded-full text-amber-100/60 active:bg-white/10"
+            className="p-3 rounded-full text-amber-100/60 active:bg-white/10"
           >
             <X className="w-5 h-5" />
           </button>
@@ -46,13 +46,13 @@ export default function ChatSidebar({ open, onToggle }: { open: boolean; onToggl
             messages.map((m, i) => (
               <div key={i} className="msg-in">
                 {m.system ? (
-                  <div className="text-center text-[11px] text-amber-100/40 italic py-1 leading-relaxed">
+                  <div className="text-center text-xs text-amber-100/50 italic py-1 leading-relaxed">
                     — {m.text} —
                   </div>
                 ) : (
                   <div className="text-sm leading-relaxed break-words">
                     <span className="text-amber-300 font-medium">{m.playerName}: </span>
-                    <span className="text-amber-100/80">{m.text}</span>
+                    <span className="text-amber-100/90">{m.text}</span>
                   </div>
                 )}
               </div>
@@ -73,7 +73,8 @@ export default function ChatSidebar({ open, onToggle }: { open: boolean; onToggl
           />
           <button
             onClick={send}
-            className="px-4 rounded-xl bg-amber-500/20 active:bg-amber-500/40 text-amber-300 transition flex items-center"
+            disabled={!text.trim()}
+            className="px-4 rounded-xl bg-amber-500/20 active:bg-amber-500/40 text-amber-300 transition flex items-center disabled:opacity-40"
           >
             <Send className="w-4 h-4" />
           </button>

@@ -63,25 +63,39 @@ export default function ActionBar({ prompt, myChips, myCurrentBet, disabled, onA
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <input
-              type="range"
-              className="raise-slider w-full"
-              min={minRaise}
-              max={maxRaise}
-              step={prompt.bigBlind}
-              value={raiseAmount}
-              onChange={e => setRaiseAmount(Number(e.target.value))}
-              style={{ ['--val' as any]: `${sliderPct}%` }}
-            />
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setRaiseAmount(Math.max(minRaise, raiseAmount - prompt.bigBlind))}
+                className="w-12 h-12 rounded-xl bg-amber-500/15 active:bg-amber-500/35 text-amber-200 text-xl font-bold border border-amber-500/25"
+              >
+                −
+              </button>
+              <input
+                type="range"
+                className="raise-slider flex-1"
+                min={minRaise}
+                max={maxRaise}
+                step={prompt.bigBlind}
+                value={raiseAmount}
+                onChange={e => setRaiseAmount(Number(e.target.value))}
+                style={{ ['--val' as any]: `${sliderPct}%` }}
+              />
+              <button
+                onClick={() => setRaiseAmount(Math.min(maxRaise, raiseAmount + prompt.bigBlind))}
+                className="w-12 h-12 rounded-xl bg-amber-500/15 active:bg-amber-500/35 text-amber-200 text-xl font-bold border border-amber-500/25"
+              >
+                +
+              </button>
+            </div>
             <div className="flex justify-between text-[10px] text-amber-100/50 mt-1">
               <span>最小 {minRaise}</span>
               <span>最大 {maxRaise} (全下)</span>
             </div>
             <div className="grid grid-cols-4 gap-2 mt-4">
-              <QuickBetButton label="最小" onClick={() => setRaiseAmount(minRaise)} />
-              <QuickBetButton label="1/2 底池" onClick={() => setRaiseAmount(halfPotRaiseTo)} />
-              <QuickBetButton label="底池" onClick={() => setRaiseAmount(potRaiseTo)} />
-              <QuickBetButton label="全下" onClick={() => setRaiseAmount(maxRaise)} />
+              <QuickBetButton label="最小" value={minRaise} onClick={() => setRaiseAmount(minRaise)} />
+              <QuickBetButton label="1/2 底池" value={halfPotRaiseTo} onClick={() => setRaiseAmount(halfPotRaiseTo)} />
+              <QuickBetButton label="底池" value={potRaiseTo} onClick={() => setRaiseAmount(potRaiseTo)} />
+              <QuickBetButton label="全下" value={maxRaise} onClick={() => setRaiseAmount(maxRaise)} />
             </div>
             <div className="flex gap-2 mt-4">
               <button
@@ -201,13 +215,14 @@ function ActionButton({
   );
 }
 
-function QuickBetButton({ label, onClick }: { label: string; onClick: () => void }) {
+function QuickBetButton({ label, value, onClick }: { label: string; value: number; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="py-2.5 rounded-lg bg-amber-500/15 active:bg-amber-500/35 text-amber-200 text-xs font-display tracking-wider border border-amber-500/25"
+      className="py-2 rounded-lg bg-amber-500/15 active:bg-amber-500/35 text-amber-200 text-xs font-display tracking-wider border border-amber-500/25"
     >
-      {label}
+      <span className="block leading-tight">{label}</span>
+      <span className="block mt-0.5 font-mono text-[11px] text-amber-100/70 leading-tight">{value}</span>
     </button>
   );
 }

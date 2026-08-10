@@ -100,7 +100,7 @@ export default function PlayerSeat({
           ? <span title={player.personality ? `角色设定：${player.personality}` : '机器人'}><BotIcon className="w-2.5 h-2.5 text-purple-300 flex-shrink-0" /></span>
           : <User className="w-2.5 h-2.5 text-amber-100/70 flex-shrink-0" />}
         {isHost && <Crown className="w-2.5 h-2.5 text-yellow-400 flex-shrink-0" />}
-        <span className={cn('text-[10px] font-medium truncate', compact ? 'max-w-[48px]' : 'max-w-[64px]', isMe ? 'text-amber-300' : 'text-amber-100')}>
+        <span className={cn('text-[11px] font-medium truncate', compact ? 'max-w-[48px]' : 'max-w-[64px]', isMe ? 'text-amber-300' : 'text-amber-100')}>
           {displayName}
         </span>
         {player.isBot && <span className="text-[7px] px-1 rounded bg-purple-700/80 text-purple-100 font-display flex-shrink-0">AI</span>}
@@ -123,7 +123,7 @@ export default function PlayerSeat({
               </>
             )
           ) : player.isFolded ? (
-            <div className="text-[9px] text-amber-100/40 italic animate-fold">已弃牌</div>
+            <div className="text-[10px] text-amber-100/40 italic animate-fold">已弃牌</div>
           ) : (
             <>
               <PokerCard back size="xs" />
@@ -140,7 +140,7 @@ export default function PlayerSeat({
         {equity !== undefined && <EquityDisplay equity={equity} leader={equityLeader} size="sm" />}
         <span className="flex items-center gap-0.5">
           <span className="chip-icon chip-gold sm" />
-          <span className={cn('font-display text-[11px] font-bold leading-none', isWinner ? 'text-yellow-300' : 'text-amber-300')}>
+          <span className={cn('font-display text-xs font-bold leading-none', isWinner ? 'text-yellow-300' : 'text-amber-300')}>
             {formatChips(player.chips)}
           </span>
         </span>
@@ -149,7 +149,7 @@ export default function PlayerSeat({
       {/* 实时牌型 */}
       {handName && (
         <div className="h-[14px] mt-0.5 flex items-center justify-center max-w-full">
-          <span className="px-1.5 py-px rounded-full bg-black/45 border border-amber-400/35 text-amber-200 text-[8px] font-display tracking-wider whitespace-nowrap shadow-sm">
+          <span className="px-1.5 py-px rounded-full bg-black/45 border border-amber-400/35 text-amber-200 text-[9px] font-display tracking-wider whitespace-nowrap shadow-sm">
             {handName}
           </span>
         </div>
@@ -159,7 +159,7 @@ export default function PlayerSeat({
       <div className="h-[16px] mt-0.5 flex items-center justify-center">
         {player.lastAction ? (
           <span className={cn(
-            'text-[9px] px-1.5 py-px rounded-full font-display tracking-wider animate-action-pop',
+            'text-[10px] px-1.5 py-px rounded-full font-display tracking-wider animate-action-pop',
             player.lastAction === 'fold' ? 'bg-red-900/80 text-red-200' :
             player.lastAction === 'allin' ? 'bg-red-600 text-white' :
             player.lastAction === 'raise' ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-black' :
@@ -169,7 +169,7 @@ export default function PlayerSeat({
             {ACTION_LABEL[player.lastAction]}
           </span>
         ) : player.currentBet > 0 ? (
-          <span className="text-[9px] text-amber-200/70 font-mono">下注 {formatChips(player.currentBet)}</span>
+          <span className="text-[10px] text-amber-200/70 font-mono">下注 {formatChips(player.currentBet)}</span>
         ) : null}
       </div>
 
@@ -231,9 +231,9 @@ export function EmptySeat({
       )}
       onClick={() => !disabled && onSit?.(seatIndex)}
     >
-      <div className="text-amber-100/30 text-[8px] tracking-wider">座位 {seatIndex + 1}</div>
+      <div className="text-amber-100/30 text-[9px] tracking-wider">座位 {seatIndex + 1}</div>
       {!disabled && (
-        <div className="text-amber-400/60 text-[9px] mt-0.5 font-display">点击入座</div>
+        <div className="text-amber-400/60 text-[10px] mt-0.5 font-display">点击入座</div>
       )}
     </div>
   );

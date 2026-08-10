@@ -29,6 +29,7 @@ export default function Room() {
 
   const [chatOpen, setChatOpen] = useState(false);
   const [rankOpen, setRankOpen] = useState(false);
+  const [confirmReveal, setConfirmReveal] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
   const [collectAnim, setCollectAnim] = useState<{ playerId: string; amount: number; name: string } | null>(null);
   const [betAnims, setBetAnims] = useState<Array<{ key: number; playerId: string; seatIndex: number }>>([]);
@@ -500,11 +501,11 @@ export default function Room() {
         <div className="min-w-0 flex-1 text-center px-1">
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-display text-amber-200 text-xs truncate">{roomState.roomName}</span>
-            <span className="px-1.5 py-px rounded-full bg-amber-500/15 border border-amber-400/30 text-[9px] text-amber-200 whitespace-nowrap">
+            <span className="px-1.5 py-px rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] text-amber-200 whitespace-nowrap">
               {phaseLabel(roomState.phase)}
             </span>
           </div>
-          <div className="text-[9px] text-amber-100/50 truncate">
+          <div className="text-[11px] text-amber-100/80 truncate">
             房号 {roomState.roomId} · 第 {roomState.handNumber} 手 · {players.length}/{roomState.maxPlayers} 人
             {currentPlayerName && roomState.gameStarted && roomState.phase !== 'showdown' ? ` · 轮到 ${currentPlayerName}` : ''}
           </div>
@@ -525,10 +526,6 @@ export default function Room() {
               <Eye className="w-4 h-4" />
             </button>
           )}
-          <div className="text-right leading-tight">
-            <div className="text-[9px] text-amber-100/50">底池</div>
-            <div className="font-display text-amber-300 text-base font-bold leading-none">{formatChips(roomState.pot)}</div>
-          </div>
           <button
             onClick={() => setRankOpen(true)}
             className="p-2.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-200/80 flex items-center justify-center"
@@ -639,7 +636,15 @@ export default function Room() {
                       if (card) {
                         return <PokerCard key={i} card={card} size={portrait ? 'xxs' : 'sm'} animateFlip />;
                       }
-                      return <PokerCard key={i} size={portrait ? 'xxs' : 'sm'} back className="opacity-60" />;
+                      return (
+                        <div
+                          key={i}
+                          className={cn(
+                            'rounded-md border border-dashed border-amber-500/25 bg-black/10',
+                            portrait ? 'w-7 h-11' : 'w-12 h-16',
+                          )}
+                        />
+                      );
                     })}
                   </div>
                 </div>
@@ -647,12 +652,6 @@ export default function Room() {
                 {/* 下注筹码 + 底池 */}
                 <ChipTray chipBets={chipBets} potAmount={roomState.pot} collectAnim={collectAnim} potAnchorRef={potAnchorRef} />
 
-                {/* 当前下注 */}
-                {roomState.currentBet > 0 && roomState.phase !== 'showdown' && (
-                  <div className="text-[9px] text-amber-200/60">
-                    当前下注 <span className="font-mono text-amber-300">{roomState.currentBet}</span>
-                  </div>
-                )}
               </div>
             </div>
           </div>
@@ -742,6 +741,22 @@ export default function Room() {
                 : (canSeeAll && spectatorView?.handNumber === roomState.handNumber
                   ? spectatorView.handName[player.playerId]
                   : undefined);
+
+              // 已弃牌且未亮牌的玩家：折叠成小标签，给桌面腾空间
+              if (player.isFolded && !showCards) {
+                const shortName = player.name.includes('·') ? player.name.split('·').pop()! : player.name;
+                return (
+                  <div
+                    key={i}
+                    className="absolute"
+                    style={{ left: pos.left, top: pos.top, transform: `translate(-50%, -50%) scale(${seatScale})` }}
+                  >
+                    <div className="px-2 py-1 rounded-full bg-black/45 border border-white/10 text-[10px] text-amber-100/50 whitespace-nowrap">
+                      {shortName} · 已弃牌
+                    </div>
+                  </div>
+                );
+              }
 
               // 横屏：自己在底部用横向手牌栏，避免被操作栏遮挡
               if (player.playerId === playerId && !portrait) {
@@ -917,6 +932,13 @@ export default function Room() {
             </div>
 
             <div className="flex-1 overflow-y-auto scroll-thin px-3 py-2 space-y-1 min-h-0">
+              <div className="flex items-center justify-between px-3 pb-1 text-[10px] text-amber-100/50">
+                <span>名次 / 玩家</span>
+                <span className="flex items-center gap-3">
+                  <span className="w-12 text-right">得分</span>
+                  <span className="w-14 text-right">筹码</span>
+                </span>
+              </div>
               {rankedPlayers.map((p, idx) => (
                 <div
                   key={p.playerId}
@@ -939,12 +961,17 @@ export default function Room() {
                     {p.isBot && <span className="text-[9px] px-1.5 py-px rounded bg-purple-700/80 text-purple-100 flex-shrink-0">AI</span>}
                     {p.playerId === roomState.hostId && <span className="text-[9px] px-1.5 py-px rounded bg-yellow-600/80 text-yellow-100 flex-shrink-0">房主</span>}
                   </div>
-                  <span className={cn(
-                    'font-mono text-xs flex-shrink-0 ml-2',
-                    (p.score ?? 0) >= 0 ? 'text-emerald-400' : 'text-red-400',
-                  )}>
-                    {(p.score ?? 0) >= 0 ? '+' : ''}{p.score ?? 0}
-                  </span>
+                  <div className="flex items-center gap-3 flex-shrink-0 ml-2">
+                    <span className={cn(
+                      'font-mono text-xs w-12 text-right',
+                      (p.score ?? 0) >= 0 ? 'text-emerald-400' : 'text-red-400',
+                    )}>
+                      {(p.score ?? 0) >= 0 ? '+' : ''}{p.score ?? 0}
+                    </span>
+                    <span className="font-mono text-xs text-amber-200/80 w-14 text-right">
+                      {formatChips(p.chips)}
+                    </span>
+                  </div>
                 </div>
               ))}
               {rankedPlayers.length === 0 && (
@@ -976,16 +1003,30 @@ export default function Room() {
               <div className="px-4 py-3 border-t border-amber-500/15 flex items-center justify-between safe-bottom">
                 <span className="text-xs text-amber-100/70">上帝视角（查看全部底牌）</span>
                 <button
-                  onClick={handleToggleReveal}
+                  onClick={() => {
+                    if (revealView) {
+                      handleToggleReveal();
+                      return;
+                    }
+                    if (!confirmReveal) {
+                      setConfirmReveal(true);
+                      setTimeout(() => setConfirmReveal(false), 3000);
+                      return;
+                    }
+                    setConfirmReveal(false);
+                    handleToggleReveal();
+                  }}
                   className={cn(
-                    'px-3 py-1.5 rounded-full text-[10px] font-display tracking-wider transition flex items-center gap-1.5',
+                    'px-4 py-2 rounded-full text-[11px] font-display tracking-wider transition flex items-center gap-1.5',
                     revealView
                       ? 'bg-cyan-500/25 border border-cyan-400/60 text-cyan-200'
-                      : 'bg-amber-500/10 border border-amber-400/30 text-amber-200/70',
+                      : confirmReveal
+                        ? 'bg-red-600/30 border border-red-400/70 text-red-200'
+                        : 'bg-amber-500/10 border border-amber-400/30 text-amber-200/70',
                   )}
                 >
-                  <Eye className="w-3.5 h-3.5" />
-                  {revealView ? '已开启' : '开启'}
+                  <Eye className="w-4 h-4" />
+                  {revealView ? '已开启' : confirmReveal ? '再点一次确认' : '开启'}
                 </button>
               </div>
             )}

@@ -61,7 +61,6 @@ export default function PokerCard({
     >
       <div className={cn('corner-tl font-display', s.text)}>
         <div>{card.rank}</div>
-        <div>{symbol}</div>
       </div>
       <div className={cn('suit-big', s.suit)}>{symbol}</div>
     </div>
