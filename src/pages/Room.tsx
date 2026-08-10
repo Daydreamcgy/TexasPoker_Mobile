@@ -922,30 +922,13 @@ export default function Room() {
         {/* 机器人发言气泡 */}
         {botTalk && (() => {
           const pos = seatPos(botTalk.seatIndex);
-          const leftPct = parseFloat(pos.left);
-          const topPct = parseFloat(pos.top);
-          const isLeftSide = leftPct < 35;
-          const isRightSide = leftPct > 65;
-          const isTop = !isLeftSide && !isRightSide && topPct < 45;
-          let style: React.CSSProperties;
-          let arrowClass = 'absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-black/80 border-r border-b border-amber-400/40';
-          if (isLeftSide) {
-            style = { left: `calc(${pos.left} + 14%)`, top: pos.top, transform: 'translate(0, -50%)' };
-            arrowClass = 'absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 rotate-45 bg-black/80 border-l border-b border-amber-400/40';
-          } else if (isRightSide) {
-            style = { left: `calc(${pos.left} - 14%)`, top: pos.top, transform: 'translate(-100%, -50%)' };
-            arrowClass = 'absolute -right-1 top-1/2 -translate-y-1/2 w-2 h-2 rotate-45 bg-black/80 border-r border-t border-amber-400/40';
-          } else if (isTop) {
-            style = { left: pos.left, top: `calc(${pos.top} + 12%)`, transform: 'translate(-50%, 0)' };
-            arrowClass = 'absolute left-1/2 -top-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-black/80 border-l border-t border-amber-400/40';
-          } else {
-            style = { left: pos.left, top: `calc(${pos.top} - 12%)`, transform: 'translate(-50%, -100%)' };
-          }
           return (
-            <div className="absolute z-30 pointer-events-none animate-action-pop" style={style}>
-              <div className="relative px-3 py-2 rounded-xl bg-black/85 border border-amber-400/40 shadow-lg max-w-[180px]">
-                <div className="text-sm text-amber-100 leading-snug break-words">{botTalk.text}</div>
-                <div className={arrowClass} />
+            <div
+              className="absolute z-30 -translate-x-1/2 -translate-y-1/2 pointer-events-none animate-action-pop"
+              style={{ left: pos.left, top: pos.top }}
+            >
+              <div className="relative px-3 py-1.5 rounded-xl bg-black/85 border border-amber-400/40 shadow-lg max-w-[180px]">
+                <div className="text-[18px] text-amber-100 leading-snug break-words">{botTalk.text}</div>
               </div>
             </div>
           );
