@@ -152,6 +152,15 @@ export default function Room() {
       addChatMessage(msg);
       // 只统计真人发言，系统/过程消息不计数
       if (!msg.system && !chatOpenRef.current) setUnreadCount(n => n + 1);
+      // 玩家发言时，在座位旁弹出气泡
+      if (!msg.system && msg.playerId) {
+        const p = useGameStore.getState().roomState?.players.find(pp => pp.playerId === msg.playerId);
+        if (p && p.seatIndex >= 0) {
+          setBotTalk({ playerId: msg.playerId, name: p.name, seatIndex: p.seatIndex, text: msg.text });
+          if (botTalkTimer.current) clearTimeout(botTalkTimer.current);
+          botTalkTimer.current = setTimeout(() => setBotTalk(null), 4000);
+        }
+      }
     }
 
     function onSystem(text: string) {

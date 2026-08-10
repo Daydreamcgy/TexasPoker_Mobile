@@ -159,7 +159,7 @@ export interface ServerToClientEvents {
   'game:showdown': (result: ShowdownResult) => void;
   'game:spectator_view': (view: SpectatorView) => void;
   'game:bot_talk': (info: { playerId: string; name: string; seatIndex: number; text: string }) => void;
-  'chat:message': (msg: { playerName: string; text: string; timestamp: number; system?: boolean }) => void;
+  'chat:message': (msg: { playerId?: string; playerName: string; text: string; timestamp: number; system?: boolean }) => void;
   'system:message': (text: string) => void;
   'error': (message: string) => void;
 }

@@ -343,6 +343,7 @@ export function bindSocketEvents(io: SioServer): void {
       const player = getRoom(session.roomId)?.players.find(p => p.playerId === session.playerId);
       if (!player) return;
       io.to(session.roomId).emit('chat:message', {
+        playerId: player.playerId,
         playerName: player.name,
         text: text.slice(0, 200),
         timestamp: Date.now(),

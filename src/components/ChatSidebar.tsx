@@ -3,6 +3,8 @@ import { MessageSquare, X, Send } from 'lucide-react';
 import { useGameStore } from '@/store/gameStore';
 import { getSocket } from '@/lib/socket';
 
+const EMOJIS = ['😂', '👍', '❤️', '😎', '🤔', '😱', '🔥', '🍀', '💰', '🎲', '🃏', '👏'];
+
 export default function ChatSidebar({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const messages = useGameStore(s => s.chatMessages);
   const [text, setText] = useState('');
@@ -49,6 +51,10 @@ export default function ChatSidebar({ open, onToggle }: { open: boolean; onToggl
     if (!t) return;
     getSocket().emit('chat:message', t);
     setText('');
+  }
+
+  function sendEmoji(emoji: string) {
+    getSocket().emit('chat:message', emoji);
   }
 
   if (!open) return null;
@@ -112,6 +118,18 @@ export default function ChatSidebar({ open, onToggle }: { open: boolean; onToggl
           <div ref={endRef} />
         </div>
 
+        {/* 常用表情：点击直接发送 */}
+        <div className="px-3 py-2 border-t border-amber-500/20 flex flex-wrap gap-1.5 flex-shrink-0 safe-bottom">
+          {EMOJIS.map(e => (
+            <button
+              key={e}
+              onClick={() => sendEmoji(e)}
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-black/30 active:bg-amber-500/20 text-xl"
+            >
+              {e}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
