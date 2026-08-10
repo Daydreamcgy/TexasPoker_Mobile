@@ -144,7 +144,7 @@ export default function PlayerSeat({
         ) : (
           <div className="text-[9px] text-amber-100/30">空位</div>
         )}
-        {player.isSitting && !player.isFolded && (player.lastAction || player.currentBet > 0) && (
+        {player.isSitting && !player.isFolded && (player.lastAction || player.currentBet > 0 || player.isAllIn) && (
           <div
             className={cn(
               'absolute flex items-center justify-center pointer-events-none',
@@ -153,7 +153,7 @@ export default function PlayerSeat({
           >
             <span className={cn(
               'px-2 py-0.5 rounded-full text-[11px] font-display tracking-wider whitespace-nowrap shadow-md animate-action-pop',
-              player.lastAction === 'allin' ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-black' :
+              (player.isAllIn || player.lastAction === 'allin') ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-black' :
               player.lastAction === 'raise' ? 'bg-orange-600 text-white' :
               player.lastAction === 'call' ? 'bg-emerald-600 text-white' :
               player.lastAction === 'check' ? 'bg-blue-700 text-white' :
@@ -161,7 +161,7 @@ export default function PlayerSeat({
             )}>
               {player.lastAction === 'check'
                 ? '过牌'
-                : player.lastAction === 'allin'
+                : (player.isAllIn || player.lastAction === 'allin')
                   ? `ALL IN ${formatChips(player.currentBet)}`
                   : player.lastAction
                     ? `${ACTION_LABEL[player.lastAction]} ${formatChips(player.currentBet)}`
