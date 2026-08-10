@@ -3,7 +3,11 @@ import { MessageSquare, X, Send } from 'lucide-react';
 import { useGameStore } from '@/store/gameStore';
 import { getSocket } from '@/lib/socket';
 
-const EMOJIS = ['😂', '👍', '❤️', '😎', '🤔', '😱', '🔥', '🍀', '💰', '🎲', '🃏', '👏'];
+const EMOJIS = [
+  '😂', '😄', '😭', '😡', '😱', '🤔', '😎',
+  '😅', '🤣', '😤', '💩', '🎉', '👍', '👎',
+  '❤️', '💔', '🔥', '💰', '🍀', '🃏', '🙏',
+];
 
 export default function ChatSidebar({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const messages = useGameStore(s => s.chatMessages);
