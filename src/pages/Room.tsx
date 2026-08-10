@@ -973,7 +973,7 @@ export default function Room() {
 
       {/* 操作栏 */}
       <div className="absolute bottom-0 left-0 right-0 z-40 px-2 pb-2 safe-bottom">
-        {canReveal && !isHost ? (
+        {canReveal && (roomState.phase === 'showdown' || !isHost) ? (
           <button
             onClick={() => socketRef.current.emit('game:reveal')}
             className="w-full btn-3d btn-gold !py-3.5 flex items-center justify-center gap-2 text-base"
