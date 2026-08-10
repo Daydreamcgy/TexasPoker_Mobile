@@ -40,6 +40,7 @@ export default function Home() {
   const [smallBlind, setSmallBlind] = useState(10);
   const [bigBlind, setBigBlind] = useState(20);
   const [maxPlayers, setMaxPlayers] = useState(8);
+  const [targetHands, setTargetHands] = useState(10);
   const [botIntelligence, setBotIntelligence] = useState<'rule' | 'deepseek'>('rule');
   const [deepSeekStatus, setDeepSeekStatus] = useState<'checking' | 'available' | 'unavailable'>('checking');
   const [deepSeekHint, setDeepSeekHint] = useState('');
@@ -145,6 +146,7 @@ export default function Home() {
           smallBlind,
           bigBlind,
           maxPlayers,
+          targetHands,
           botIntelligence,
         }),
       });
@@ -273,7 +275,9 @@ export default function Home() {
               <NumberField label="最大人数" value={maxPlayers} onChange={v => setMaxPlayers(Math.min(16, Math.max(2, v)))} min={2} max={16} step={2} icon={<Users className="w-4 h-4" />} />
               <NumberField label="小盲注" value={smallBlind} onChange={setSmallBlind} min={1} step={1} />
               <NumberField label="大盲注" value={bigBlind} onChange={setBigBlind} min={2} step={1} />
+              <NumberField label="对局手数" value={targetHands} onChange={setTargetHands} min={0} max={100} step={1} />
             </div>
+            <p className="text-[10px] text-amber-100/40 -mt-2 landscape:hidden">对局手数：玩满后展示最终积分排名，0 = 不限</p>
 
             {/* 机器人智能等级 */}
             <div>

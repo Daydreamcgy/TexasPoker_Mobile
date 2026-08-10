@@ -93,7 +93,7 @@ export default function PlayerSeat({
     >
       {/* 徽章（庄家/盲注/机器人/房主）放到座位上方，不挤占名字 */}
       {(isDealer || isSmallBlind || isBigBlind || player.isBot || isHost) && (
-        <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-0.5 z-10">
+        <div className="absolute -top-6 left-1/2 -translate-x-1/2 flex items-center gap-0.5 z-10">
           {isDealer && <span className="w-3.5 h-3.5 rounded-full bg-white text-black text-[8px] font-bold flex items-center justify-center shadow-md">D</span>}
           {isSmallBlind && <span className="w-3.5 h-3.5 rounded-full bg-blue-600 text-white text-[8px] font-bold flex items-center justify-center shadow-md">SB</span>}
           {isBigBlind && <span className="w-3.5 h-3.5 rounded-full bg-purple-600 text-white text-[8px] font-bold flex items-center justify-center shadow-md">BB</span>}
@@ -130,7 +130,17 @@ export default function PlayerSeat({
               </>
             )
           ) : player.isFolded ? (
-            <div className="text-[10px] text-amber-100/40 italic animate-fold">已弃牌</div>
+            <div className="relative">
+              <div className="flex gap-0.5 opacity-40">
+                <PokerCard back size="xs" />
+                <PokerCard back size="xs" />
+              </div>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="px-1.5 py-px rounded-full bg-gray-800/80 border border-gray-500/40 text-gray-300 text-[9px] whitespace-nowrap">
+                  已弃牌
+                </span>
+              </div>
+            </div>
           ) : (
             <>
               <PokerCard back size="xs" />
@@ -182,7 +192,7 @@ export default function PlayerSeat({
 
       {/* 全下标识 */}
       {player.isAllIn && (
-        <div className="absolute -top-9 left-1/2 -translate-x-1/2 px-1.5 py-px rounded-full bg-yellow-500 text-black text-[8px] font-display font-bold tracking-wider shadow-md z-20 whitespace-nowrap">
+        <div className="absolute -top-12 left-1/2 -translate-x-1/2 px-1.5 py-px rounded-full bg-yellow-500 text-black text-[8px] font-display font-bold tracking-wider shadow-md z-20 whitespace-nowrap">
           ALL IN
         </div>
       )}

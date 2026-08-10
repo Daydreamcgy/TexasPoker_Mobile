@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, LogOut, Trophy, Users, Bot, UserX, Eye, MessageSquare, X } from 'lucide-react';
+import { Play, LogOut, Trophy, Users, Bot, UserX, Eye, MessageSquare, X, Maximize, Minimize } from 'lucide-react';
 import { useGameStore } from '@/store/gameStore';
 import { getSocket, disconnectSocket } from '@/lib/socket';
 import { phaseLabel, formatChips } from '@/lib/poker';
@@ -30,6 +30,7 @@ export default function Room() {
   const [chatOpen, setChatOpen] = useState(false);
   const [rankOpen, setRankOpen] = useState(false);
   const [confirmReveal, setConfirmReveal] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
   const [collectAnim, setCollectAnim] = useState<{ playerId: string; amount: number; name: string } | null>(null);
   const [betAnims, setBetAnims] = useState<Array<{ key: number; playerId: string; seatIndex: number }>>([]);
@@ -53,6 +54,18 @@ export default function Room() {
   const portrait = useIsPortrait();
 
   const isSpectator = roomState ? roomState.spectators.includes(playerId || '') : false;
+
+  // 全屏状态监听
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
+  // 达到目标手数后自动弹出最终排名
+  useEffect(() => {
+    if (roomState?.finished) setRankOpen(true);
+  }, [roomState?.finished]);
 
   // 观众默认开启透视视角
   useEffect(() => {
@@ -365,6 +378,18 @@ export default function Room() {
     if (!next) setSpectatorView(null);
   }
 
+  function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else {
+        document.documentElement.requestFullscreen?.();
+      }
+    } catch {
+      // 浏览器不支持时忽略
+    }
+  }
+
   // 加载与错误状态
   if (joinError) {
     return (
@@ -506,7 +531,7 @@ export default function Room() {
             </span>
           </div>
           <div className="text-[11px] text-amber-100/80 truncate">
-            房号 {roomState.roomId} · 第 {roomState.handNumber} 手 · {players.length}/{roomState.maxPlayers} 人
+            房号 {roomState.roomId} · 第 {roomState.handNumber}{roomState.targetHands > 0 ? `/${roomState.targetHands}` : ''} 手 · {players.length}/{roomState.maxPlayers} 人
             {currentPlayerName && roomState.gameStarted && roomState.phase !== 'showdown' ? ` · 轮到 ${currentPlayerName}` : ''}
           </div>
         </div>
@@ -534,6 +559,13 @@ export default function Room() {
             <Trophy className="w-4 h-4" />
           </button>
           <button
+            onClick={toggleFullscreen}
+            className="p-2.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-200/80 flex items-center justify-center"
+            title={isFullscreen ? '退出全屏' : '全屏'}
+          >
+            {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+          </button>
+          <button
             onClick={() => setChatOpen(true)}
             className="relative p-2.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-200/80 flex items-center justify-center"
             title="聊天"
@@ -547,15 +579,6 @@ export default function Room() {
           </button>
         </div>
       </header>
-
-      {/* 最近操作播报 */}
-      {tickerMsgs.length > 0 && (
-        <div className="flex-shrink-0 bg-black/40 border-b border-amber-500/10 px-3 py-1 overflow-hidden">
-          <div className="animate-ticker-in text-[10px] text-amber-200/80 truncate leading-tight">
-            {tickerMsgs[tickerMsgs.length - 1].text}
-          </div>
-        </div>
-      )}
 
       {/* 主区域：牌桌 */}
       <main className="flex-1 relative overflow-hidden">
@@ -742,22 +765,6 @@ export default function Room() {
                   ? spectatorView.handName[player.playerId]
                   : undefined);
 
-              // 已弃牌且未亮牌的玩家：折叠成小标签，给桌面腾空间
-              if (player.isFolded && !showCards) {
-                const shortName = player.name.includes('·') ? player.name.split('·').pop()! : player.name;
-                return (
-                  <div
-                    key={i}
-                    className="absolute"
-                    style={{ left: pos.left, top: pos.top, transform: `translate(-50%, -50%) scale(${seatScale})` }}
-                  >
-                    <div className="px-2 py-1 rounded-full bg-gray-800/70 border border-gray-500/30 text-[10px] text-gray-300 whitespace-nowrap">
-                      {shortName} · 已弃牌
-                    </div>
-                  </div>
-                );
-              }
-
               // 横屏：自己在底部用横向手牌栏，避免被操作栏遮挡
               if (player.playerId === playerId && !portrait) {
                 return (
@@ -907,7 +914,7 @@ export default function Room() {
             <div className="flex items-center justify-between px-4 py-3 border-b border-amber-500/20 flex-shrink-0 safe-top">
               <h3 className="font-display text-amber-200 text-sm tracking-wider flex items-center gap-2">
                 <Trophy className="w-4 h-4" />
-                排行榜
+                {roomState.finished ? '最终排名' : '排行榜'}
               </h3>
               <button onClick={() => setRankOpen(false)} className="p-2 rounded-full text-amber-100/60 active:bg-white/10">
                 <X className="w-5 h-5" />
@@ -1010,6 +1017,18 @@ export default function Room() {
                 >
                   <Eye className="w-4 h-4" />
                   {revealView ? '已开启' : confirmReveal ? '再点一次确认' : '开启'}
+                </button>
+              </div>
+            )}
+
+            {roomState.finished && isHost && (
+              <div className="px-4 py-3 border-t border-amber-500/15">
+                <button
+                  onClick={() => { setRankOpen(false); handleStart(); }}
+                  className="btn-3d btn-gold w-full !py-3 flex items-center justify-center gap-2 text-sm"
+                >
+                  <Play className="w-4 h-4" />
+                  再来一局（积分清零）
                 </button>
               </div>
             )}

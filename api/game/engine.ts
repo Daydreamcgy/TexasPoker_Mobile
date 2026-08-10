@@ -59,6 +59,7 @@ export function createRoom(params: {
   bigBlind: number;
   maxPlayers: number;
   botIntelligence?: 'rule' | 'deepseek';
+  targetHands?: number;
 }): { roomId: string; hostName: string } {
   let roomId = generateRoomId();
   while (rooms.has(roomId)) roomId = generateRoomId();
@@ -74,6 +75,8 @@ export function createRoom(params: {
     bigBlind: params.bigBlind,
     maxPlayers: Math.min(16, Math.max(2, params.maxPlayers || 6)),
     botIntelligence: params.botIntelligence || 'rule',
+    targetHands: Math.max(0, Math.min(100, Number(params.targetHands) || 0)),
+    finished: false,
     handNumber: 0,
     players: [],
     gameStarted: false,
@@ -611,6 +614,15 @@ export function startNewHand(roomId: string, playerId: string): { success: boole
   if (seated.length < 2) return { success: false, message: '至少需要 2 名玩家入座' };
   if (room.state.gameStarted) return { success: false, message: '游戏已开始' };
 
+  // 上一轮达到目标手数后，重新开始新的一轮：积分清零
+  if (room.state.finished) {
+    room.state.finished = false;
+    room.state.handNumber = 0;
+    for (const p of room.players) {
+      p.score = 0;
+    }
+  }
+
   room.state.gameStarted = true;
   room.state.handNumber += 1;
   room.state.phase = 'preflop';
@@ -1140,6 +1152,11 @@ export function readyForNextHand(roomId: string): void {
     }
   }
   syncPlayers(room);
+
+  // 达到目标手数后停止自动开新局，进入最终积分排名
+  if (room.state.targetHands > 0 && room.state.handNumber >= room.state.targetHands) {
+    room.state.finished = true;
+  }
 }
 
 // 获取当前应行动玩家的提示信息

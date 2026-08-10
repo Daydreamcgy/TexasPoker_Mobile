@@ -119,6 +119,8 @@ export interface RoomState {
   bigBlind: number;
   maxPlayers: number;
   botIntelligence: 'rule' | 'deepseek'; // 机器人智能等级
+  targetHands: number; // 目标对局手数（0 = 不限），达到后展示最终积分排名
+  finished: boolean; // 是否已完成目标手数，进入最终排名
   handNumber: number;
   players: PlayerState[];
   gameStarted: boolean;
