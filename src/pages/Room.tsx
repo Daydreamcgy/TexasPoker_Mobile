@@ -489,7 +489,7 @@ export default function Room() {
       const rest = otherSeats.slice(3);
       const leftGroup = rest.filter((_, j) => j % 2 === 0);
       const rightGroup = rest.filter((_, j) => j % 2 === 1);
-      const topY = 18;
+      const topY = 10;
       const bottomY = 80;
       const placeColumn = (seats: number[], x: string) => {
         const n = seats.length;
