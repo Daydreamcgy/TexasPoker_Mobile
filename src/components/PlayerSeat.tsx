@@ -22,8 +22,6 @@ interface PlayerSeatProps {
   hideCards?: boolean;
   showKickBot?: boolean;
   onKickBot?: () => void;
-  showStand?: boolean;
-  onStand?: () => void;
   equity?: number;
   equityLeader?: boolean;
   handName?: string;
@@ -54,8 +52,6 @@ export default function PlayerSeat({
   hideCards = false,
   showKickBot = false,
   onKickBot,
-  showStand = false,
-  onStand,
   equity,
   equityLeader = false,
   handName,
@@ -204,15 +200,6 @@ export default function PlayerSeat({
         </button>
       )}
 
-      {/* 离席 */}
-      {showStand && (
-        <button
-          onClick={onStand}
-          className="mt-0.5 px-2 py-0.5 rounded-md bg-amber-900/60 border border-amber-400/50 text-amber-100 text-[9px] font-display tracking-wider active:bg-amber-700/70"
-        >
-          离席
-        </button>
-      )}
     </div>
   );
 }

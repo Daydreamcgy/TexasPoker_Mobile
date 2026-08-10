@@ -854,8 +854,6 @@ export default function Room() {
                     isHost={player.playerId === roomState.hostId}
                     showKickBot={isHost && !roomState.gameStarted && player.isBot}
                     onKickBot={() => handleRemoveBot(player.playerId)}
-                    showStand={!roomState.gameStarted && player.playerId === playerId}
-                    onStand={handleStand}
                     showCards={showCards}
                     cards={cards as any}
                     seatIndex={i}
@@ -906,6 +904,13 @@ export default function Room() {
       {isHost && !roomState.gameStarted && roomState.phase === 'waiting' && (
         <div className="absolute bottom-0 left-2 right-2 z-40 flex gap-2 pb-2 safe-bottom">
           <button
+            onClick={handleStand}
+            title="离席"
+            className="w-12 btn-3d btn-blood !px-0 flex items-center justify-center"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+          <button
             onClick={() => setShowAddBot(true)}
             title="添加机器人"
             className="w-12 btn-3d btn-ivory !px-0 flex items-center justify-center"
@@ -932,12 +937,19 @@ export default function Room() {
 
       {/* 操作栏 */}
       <div className="absolute bottom-0 left-0 right-0 z-40 px-2 pb-2 safe-bottom">
-        {canReveal ? (
+        {canReveal && !isHost ? (
           <button
             onClick={() => socketRef.current.emit('game:reveal')}
             className="w-full btn-3d btn-gold !py-3.5 flex items-center justify-center gap-2 text-base"
           >
             摊牌
+          </button>
+        ) : !roomState.gameStarted && me?.isSitting && !isHost ? (
+          <button
+            onClick={handleStand}
+            className="w-full btn-3d btn-ivory !py-3 flex items-center justify-center gap-2 text-sm"
+          >
+            离席
           </button>
         ) : (
           <ActionBar
