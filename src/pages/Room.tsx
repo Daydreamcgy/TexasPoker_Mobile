@@ -932,7 +932,7 @@ export default function Room() {
                   />
                   {/* 点自己的卡片弹出常用表情 */}
                   {player.playerId === playerId && emojiPickerOpen && (
-                    <div className="absolute -top-14 left-1/2 -translate-x-1/2 z-40 flex gap-1 p-1.5 rounded-xl bg-black/85 border border-amber-500/30 animate-fade-in">
+                    <div className="absolute -top-24 left-1/2 -translate-x-1/2 z-40 grid grid-cols-4 gap-1 p-2 rounded-xl bg-black/85 border border-amber-500/30 animate-fade-in">
                       {EMOJIS.slice(0, 8).map(e => (
                         <button
                           key={e}
