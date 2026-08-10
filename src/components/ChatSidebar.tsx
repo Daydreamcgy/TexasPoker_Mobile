@@ -70,6 +70,25 @@ export default function ChatSidebar({ open, onToggle }: { open: boolean; onToggl
           </button>
         </div>
 
+        {/* 输入框放在顶部，键盘弹出也不会被挡住 */}
+        <div className="p-3 border-b border-amber-500/20 flex gap-2 flex-shrink-0">
+          <input
+            type="text"
+            value={text}
+            onChange={e => setText(e.target.value.slice(0, 200))}
+            onKeyDown={e => e.key === 'Enter' && send()}
+            placeholder="发送消息..."
+            className="flex-1 min-w-0 bg-black/50 border border-amber-500/25 rounded-xl px-3 py-2.5 text-base text-ivory outline-none focus:border-amber-400/60 transition placeholder:text-amber-100/30"
+          />
+          <button
+            onClick={send}
+            disabled={!text.trim()}
+            className="px-4 rounded-xl bg-amber-500/20 active:bg-amber-500/40 text-amber-300 transition flex items-center disabled:opacity-40"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </div>
+
         {/* 消息列表 */}
         <div ref={listRef} className="flex-1 overflow-y-auto scroll-thin px-3 py-2 space-y-1.5 min-h-0">
           {messages.length === 0 ? (
@@ -93,24 +112,6 @@ export default function ChatSidebar({ open, onToggle }: { open: boolean; onToggl
           <div ref={endRef} />
         </div>
 
-        {/* 输入框 */}
-        <div className="p-3 border-t border-amber-500/20 flex gap-2 flex-shrink-0 safe-bottom">
-          <input
-            type="text"
-            value={text}
-            onChange={e => setText(e.target.value.slice(0, 200))}
-            onKeyDown={e => e.key === 'Enter' && send()}
-            placeholder="发送消息..."
-            className="flex-1 min-w-0 bg-black/50 border border-amber-500/25 rounded-xl px-3 py-2.5 text-base text-ivory outline-none focus:border-amber-400/60 transition placeholder:text-amber-100/30"
-          />
-          <button
-            onClick={send}
-            disabled={!text.trim()}
-            className="px-4 rounded-xl bg-amber-500/20 active:bg-amber-500/40 text-amber-300 transition flex items-center disabled:opacity-40"
-          >
-            <Send className="w-4 h-4" />
-          </button>
-        </div>
       </div>
     </div>
   );
