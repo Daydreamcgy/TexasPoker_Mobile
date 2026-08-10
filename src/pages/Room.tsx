@@ -459,49 +459,28 @@ export default function Room() {
     ? (sittingCount >= 14 ? 0.56 : sittingCount >= 11 ? 0.8 : sittingCount >= 9 ? 0.9 : 1)
     : (sittingCount >= 14 ? 0.5 : sittingCount >= 11 ? 0.62 : sittingCount >= 9 ? 0.75 : sittingCount >= 7 ? 0.85 : 1);
 
-  // 竖屏：顶部一个座位 + 左右两列竖排 + 自己在底部中间，全部位于牌桌外侧
+  // 竖屏：座位按顺时针绕桌排布（自己底部 → 左下 → 左侧向上 → 顶部 → 右侧向下 → 右下），
+  // 保证下注顺序在视觉上也是绕圈，而不是左右跳
   const portraitSeatMap = new Map<number, { left: string; top: string }>();
   if (portrait) {
-    const otherSeats = seats.filter(i => i !== mySeatIndex);
-    if (maxSeats <= 8) {
-      otherSeats.forEach((seatIdx, k) => {
-        // 第一个其他座位固定在最上方（牌桌顶部）
-        if (k === 0) {
-          portraitSeatMap.set(seatIdx, { left: '50%', top: '10%' });
-          return;
-        }
-        const sideSeats = otherSeats.slice(1);
-        const leftGroup = sideSeats.filter((_, idx) => idx % 2 === 0);
-        const rightGroup = sideSeats.filter((_, idx) => idx % 2 === 1);
-        const j = k - 1;
-        const isLeft = j % 2 === 0;
-        const group = isLeft ? leftGroup : rightGroup;
-        const rank = Math.floor(j / 2);
-        const y = group.length <= 1 ? 48 : 18 + (rank * 52) / (group.length - 1);
-        portraitSeatMap.set(seatIdx, {
-          left: isLeft ? '12%' : '88%',
-          top: `${y}%`,
-        });
-      });
-    } else {
-      // 10 人以上：顶部 3 个与底部 3 个镜像对称；左右两列从顶到底完全等距
-      const topSeats = otherSeats.slice(0, 3);
-      const rest = otherSeats.slice(3);
-      const leftGroup = rest.filter((_, j) => j % 2 === 0);
-      const rightGroup = rest.filter((_, j) => j % 2 === 1);
-      const topY = 10;
-      const bottomY = 80;
-      const placeColumn = (seats: number[], x: string) => {
-        const n = seats.length;
-        seats.forEach((seatIdx, k) => {
-          const y = n <= 1 ? 49 : topY + (k * (bottomY - topY)) / (n - 1);
-          portraitSeatMap.set(seatIdx, { left: x, top: `${y}%` });
-        });
-      };
-      placeColumn([topSeats[0], ...leftGroup], '12%');
-      placeColumn([topSeats[2], ...rightGroup], '88%');
-      portraitSeatMap.set(topSeats[1], { left: '50%', top: `${topY}%` });
-    }
+    const count = maxSeats;
+    const others: number[] = [];
+    for (let i = 1; i < count; i++) others.push((mySeatIndex + i) % count);
+    const T = count >= 7 ? 3 : 1; // 顶部座位数（含左右上角）
+    const side = count - 1 - (T === 3 ? 1 : 0);
+    const L = Math.ceil(side / 2);
+    const R = side - L;
+    const TOP = 10;
+    const BOT = 74;
+    const lY = (p: number) => L <= 1 ? 44 : BOT - (p * (BOT - TOP)) / (L - 1);
+    const rY = (p: number) => R <= 1 ? 44 : TOP + (p * (BOT - TOP)) / (R - 1);
+    let idx = 0;
+    // 左侧：从下往上
+    for (let p = 0; p < L; p++) portraitSeatMap.set(others[idx++], { left: '12%', top: `${lY(p)}%` });
+    // 顶部中间
+    if (T === 3) portraitSeatMap.set(others[idx++], { left: '50%', top: `${TOP}%` });
+    // 右侧：从上往下
+    for (let p = 0; p < R; p++) portraitSeatMap.set(others[idx++], { left: '88%', top: `${rY(p)}%` });
     if (mySeatIndex >= 0) {
       portraitSeatMap.set(mySeatIndex, { left: '50%', top: '80%' });
     }
