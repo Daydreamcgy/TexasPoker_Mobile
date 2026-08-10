@@ -734,6 +734,8 @@ export default function Room() {
                           key={`deal-${p.playerId}-${cardIdx}`}
                           className="shuffle-card-back animate-deal-fly"
                           style={{
+                            '--from-l': '50%',
+                            '--from-t': portrait ? '42.5%' : '47.5%',
                             '--target-l': pos.left,
                             '--target-t': pos.top,
                             zIndex: 50 + ti * 2 + cardIdx,
