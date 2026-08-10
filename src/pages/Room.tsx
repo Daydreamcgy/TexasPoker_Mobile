@@ -1167,10 +1167,6 @@ export default function Room() {
             className="glass-card rounded-2xl p-5 w-[min(320px,90vw)] space-y-3"
             onClick={e => e.stopPropagation()}
           >
-            <h3 className="font-display text-amber-200 text-base flex items-center gap-2">
-              <LogOut className="w-4 h-4" />
-              离开
-            </h3>
             <button
               onClick={() => { setLeaveMenuOpen(false); handleStand(); }}
               disabled={roomState.gameStarted || !me?.isSitting}
