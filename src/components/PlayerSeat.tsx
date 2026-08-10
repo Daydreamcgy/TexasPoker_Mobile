@@ -157,7 +157,7 @@ export default function PlayerSeat({
               player.lastAction === 'allin' ? 'bg-red-600 text-white' :
               player.lastAction === 'raise' ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-black' :
               player.lastAction === 'call' ? 'bg-emerald-600/80 text-white' :
-              player.lastAction === 'check' ? 'bg-white/10 text-amber-100' :
+              player.lastAction === 'check' ? 'bg-blue-700/90 text-white' :
               'bg-black/60 text-amber-200/90',
             )}>
               {player.lastAction ? ACTION_LABEL[player.lastAction] : `下注 ${formatChips(player.currentBet)}`}
