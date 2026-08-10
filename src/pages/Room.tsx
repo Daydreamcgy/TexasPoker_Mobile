@@ -492,8 +492,10 @@ export default function Room() {
   const portraitSeatMap = new Map<number, { left: string; top: string }>();
   if (portrait) {
     const count = maxSeats;
+    // 自己未入座（观众/新玩家）时，把底部中心让给一个空座位，方便点击入座且不破坏绕圈顺序
+    const anchor = mySeatIndex >= 0 ? mySeatIndex : (seats.find(i => !seatMap.has(i)) ?? 0);
     const others: number[] = [];
-    for (let i = 1; i < count; i++) others.push((mySeatIndex + i) % count);
+    for (let i = 1; i < count; i++) others.push((anchor + i) % count);
     const T = count >= 7 ? 3 : 1; // 顶部座位数（含左右上角）
     const side = count - 1 - (T === 3 ? 1 : 0);
     const L = Math.ceil(side / 2);
@@ -509,9 +511,7 @@ export default function Room() {
     if (T === 3) portraitSeatMap.set(others[idx++], { left: '50%', top: `${TOP}%` });
     // 右侧：从上往下
     for (let p = 0; p < R; p++) portraitSeatMap.set(others[idx++], { left: '88%', top: `${rY(p)}%` });
-    if (mySeatIndex >= 0) {
-      portraitSeatMap.set(mySeatIndex, { left: '50%', top: '80%' });
-    }
+    portraitSeatMap.set(anchor, { left: '50%', top: '80%' });
   }
 
   function seatPos(i: number, extraX = 0, extraY = 0) {
