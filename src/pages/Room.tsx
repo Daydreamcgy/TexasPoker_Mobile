@@ -33,6 +33,7 @@ export default function Room() {
   const [rankOpen, setRankOpen] = useState(false);
   const [confirmReveal, setConfirmReveal] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
   const [collectAnim, setCollectAnim] = useState<{ playerId: string; amount: number; name: string } | null>(null);
   const [betAnims, setBetAnims] = useState<Array<{ key: number; playerId: string; seatIndex: number }>>([]);
@@ -74,6 +75,24 @@ export default function Room() {
   useEffect(() => {
     if (roomState?.finished) setRankOpen(true);
   }, [roomState?.finished]);
+
+  // 轮到自己时显示 10 秒倒计时（服务端超时自动操作）
+  useEffect(() => {
+    if (!roomState || !actionPrompt) {
+      setCountdown(null);
+      return;
+    }
+    const me = roomState.players.find(p => p.playerId === playerId);
+    if (me?.seatIndex !== roomState.currentPlayerIndex) {
+      setCountdown(null);
+      return;
+    }
+    setCountdown(10);
+    const interval = setInterval(() => {
+      setCountdown(prev => (prev === null || prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [roomState?.currentPlayerIndex, actionPrompt, playerId]);
 
   // 观众默认开启透视视角
   useEffect(() => {
@@ -667,6 +686,29 @@ export default function Room() {
                     </div>
                   );
                 })()}
+
+                {/* 操作倒计时（轮到自己时显示） */}
+                {countdown !== null && countdown > 0 && (
+                  <div className="flex flex-col items-center gap-0.5">
+                    <div className="relative w-10 h-10">
+                      <svg viewBox="0 0 40 40" className="countdown-ring w-10 h-10">
+                        <circle cx="20" cy="20" r="16" stroke="rgba(212,175,55,0.25)" />
+                        <circle
+                          cx="20"
+                          cy="20"
+                          r="16"
+                          stroke="#d4af37"
+                          strokeDasharray={`${2 * Math.PI * 16}`}
+                          strokeDashoffset={`${2 * Math.PI * 16 * (1 - countdown / 10)}`}
+                        />
+                      </svg>
+                      <span className="absolute inset-0 flex items-center justify-center font-display text-amber-300 text-sm font-bold">
+                        {countdown}
+                      </span>
+                    </div>
+                    <span className="text-[9px] text-amber-100/60 tracking-wider">自动操作</span>
+                  </div>
+                )}
 
                 {/* 阶段提示 */}
                 {roomState.gameStarted && (

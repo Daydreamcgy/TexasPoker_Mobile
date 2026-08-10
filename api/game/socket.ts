@@ -38,6 +38,9 @@ const pendingBotRooms = new Set<string>();
 const revealViewSockets = new Set<string>();
 // 机器人发言限频：每个房间最近一次发言时间
 const lastBotTalkAt = new Map<string, number>();
+// 人类玩家行动超时定时器（10 秒自动操作）
+const pendingActionTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const HUMAN_ACTION_TIMEOUT_MS = 10000;
 // 断线宽限：玩家在宽限期内重连则不弃牌（键：roomId:playerId）
 const disconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const DISCONNECT_GRACE_MS = 20000;
@@ -239,6 +242,8 @@ export function bindSocketEvents(io: SioServer): void {
     socket.on('game:start', () => {
       const session = sessionMap.get(socket.id);
       if (!session) return;
+      clearTimeout(pendingActionTimers.get(session.roomId));
+      pendingActionTimers.delete(session.roomId);
       const result = startNewHand(session.roomId, session.playerId);
       if (!result.success) {
         socket.emit('error', result.message || '无法开始游戏');
@@ -351,6 +356,8 @@ export function bindSocketEvents(io: SioServer): void {
     socket.on('game:action', (action: PlayerAction) => {
       const session = sessionMap.get(socket.id);
       if (!session) return;
+      clearTimeout(pendingActionTimers.get(session.roomId));
+      pendingActionTimers.delete(session.roomId);
       const result = handleAction(session.roomId, session.playerId, action);
       if (!result.success) {
         socket.emit('error', result.message || '操作失败');
@@ -467,6 +474,29 @@ function promptNextPlayer(io: SioServer, roomId: string): void {
   const socketId = findSocketIdByPlayerId(roomId, currentPlayer.playerId);
   if (socketId) {
     io.to(socketId).emit('game:action_required', prompt);
+  }
+
+  // 人类玩家 10 秒内不操作则自动过牌/弃牌
+  clearTimeout(pendingActionTimers.get(roomId));
+  pendingActionTimers.delete(roomId);
+  if (!currentPlayer.isBot) {
+    const timer = setTimeout(() => {
+      pendingActionTimers.delete(roomId);
+      const roomNow = getRoom(roomId);
+      if (!roomNow || !roomNow.state.gameStarted || roomNow.state.phase === 'showdown' || roomNow.state.phase === 'waiting') return;
+      const playerNow = roomNow.players.find(p => p.playerId === currentPlayer.playerId);
+      if (!playerNow || playerNow.isBot || playerNow.isFolded || !playerNow.isSitting) return;
+      if (roomNow.state.currentPlayerIndex !== currentPlayer.seatIndex) return;
+      const promptNow = getActionPrompt(roomId, currentPlayer.playerId);
+      if (!promptNow) return;
+      const action = promptNow.canCheck ? { type: 'check' as const } : { type: 'fold' as const };
+      const result = handleAction(roomId, currentPlayer.playerId, action);
+      if (result.success) {
+        io.to(roomId).emit('system:message', `${playerNow.name} 超时自动${action.type === 'check' ? '过牌' : '弃牌'}`);
+        afterAction(io, roomId, currentPlayer.playerId, action);
+      }
+    }, HUMAN_ACTION_TIMEOUT_MS);
+    pendingActionTimers.set(roomId, timer);
   }
 }
 
