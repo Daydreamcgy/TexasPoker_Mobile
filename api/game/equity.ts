@@ -29,6 +29,12 @@ function cardKey(card: Card): string {
 
 // 按人数自适应蒙特卡洛采样次数
 function pickIterations(activeCount: number): number {
+  // 手机内嵌服务器 CPU 较弱，降低采样避免卡顿
+  if (process.env.MOBILE_STATIC === '1') {
+    if (activeCount <= 4) return 1500;
+    if (activeCount <= 8) return 800;
+    return 500;
+  }
   if (activeCount <= 4) return 5000;
   if (activeCount <= 8) return 3000;
   return 1500;

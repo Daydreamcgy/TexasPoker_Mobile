@@ -154,6 +154,8 @@ export function appendHandRecord(roomId: string, hand: HandRecord, finalized = t
 
 // 街级部分记录：每完成一条街写入一次，崩溃时也能恢复大部分数据
 export function appendHandPartial(roomId: string, hand: HandRecord): void {
+  // 手机内嵌服务器跳过逐条写入，避免每次操作都卡一下
+  if (process.env.MOBILE_STATIC === '1') return;
   appendHandRecord(roomId, hand, false);
 }
 
