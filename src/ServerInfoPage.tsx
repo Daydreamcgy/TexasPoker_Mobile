@@ -7,6 +7,7 @@ export default function ServerInfoPage() {
   const [status, setStatus] = useState<'starting' | 'ready'>('starting');
   const [address, setAddress] = useState('');
   const [logs, setLogs] = useState<string[]>([]);
+  const [devUrl, setDevUrl] = useState(() => localStorage.getItem('texpoker_dev_url') || '10.1.4.196:5199');
   const autoOpened = useRef(false);
 
   useEffect(() => {
@@ -55,6 +56,13 @@ export default function ServerInfoPage() {
     Browser.open({ url: BASE_URL }).catch(() => {});
   };
 
+  const openDevServer = () => {
+    const url = devUrl.trim().replace(/^https?:\/\//, '');
+    if (!url) return;
+    localStorage.setItem('texpoker_dev_url', url);
+    Browser.open({ url: `http://${url}` }).catch(() => {});
+  };
+
   return (
     <div className="min-h-screen bg-[#0f1a12] text-[#e8f5ec] p-6 box-border">
       <h1 className="text-[22px] font-bold text-[#7fe0a8] mb-1">德州扑克 · 手机服务器</h1>
@@ -70,6 +78,29 @@ export default function ServerInfoPage() {
           <div className="text-[20px] font-bold text-[#7fe0a8] break-all">{address}</div>
         </div>
       )}
+
+      {/* 开发模式：连电脑上的开发服务器，免打包热更新调试 */}
+      <div className="bg-[#1a1f2e] border border-[#3a4a6b] rounded-xl p-3.5 mb-4">
+        <div className="text-[13px] text-[#9fb8e8] mb-1.5">开发模式（免打包调试）</div>
+        <div className="flex gap-2 mb-2">
+          <input
+            type="text"
+            value={devUrl}
+            onChange={e => setDevUrl(e.target.value)}
+            placeholder="电脑IP:5199，如 10.1.4.196:5199"
+            className="flex-1 min-w-0 bg-[#0d1117] border border-[#3a4a6b] rounded-lg px-3 py-2 text-[14px] text-white outline-none focus:border-[#6b8fd4]"
+          />
+          <button
+            onClick={openDevServer}
+            className="px-3 py-2 rounded-lg bg-[#3a6fd4] text-white text-[14px] active:opacity-80"
+          >
+            打开
+          </button>
+        </div>
+        <div className="text-[12px] text-[#7c93bd]">
+          在电脑上运行 npm run dev，手机和电脑连同一 Wi-Fi，点「打开」即可实时调试，改代码不用重新打包。
+        </div>
+      </div>
 
       <button
         onClick={openGame}
