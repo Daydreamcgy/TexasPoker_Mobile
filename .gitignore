@@ -30,6 +30,7 @@ dist-ssr
 
 # 对局记录数据（一局游戏一份 JSONL，供日后分析）
 data/
+selfcheck-shots/
 
 # 安卓打包产物（APK 保留在本地，不进 Git）
 apk/
